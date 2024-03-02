@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: .
+    container_name: auth-service
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.local
+    volumes:
+      - .:/app
+      - gradle-cache:/root/.gradle
+
+volumes:
+  gradle-cache:
