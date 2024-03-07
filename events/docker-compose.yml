@@ -2,11 +2,10 @@ version: '3.8'
 
 services:
   events-service:
-    build: ./src
+    build: .
     container_name: events-service
     ports:
       - "5000:5000"
-    env_file: .env.local
     environment:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASS: ${MYSQL_PASS}
@@ -19,10 +18,10 @@ services:
     volumes:
       - events-data:/var/lib/mysql
     restart: always
-    env_file: .env.local
     environment:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASS: ${MYSQL_PASS}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
 
 volumes:
   events-data:
