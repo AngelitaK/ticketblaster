@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  events-service:
+    build: ./src
+    container_name: events-service
+    ports:
+      - "5000:5000"
+    env_file: .env.local
+    environment:
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASS: ${MYSQL_PASS}
+      MYSQL_SERVER: ${MYSQL_SERVER}
+      MYSQL_DB: ${MYSQL_DB}
+
+  events-database:
+    build: ./database
+    container_name: events-database
+    volumes:
+      - events-data:/var/lib/mysql
+    restart: always
+    env_file: .env.local
+    environment:
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASS: ${MYSQL_PASS}
+
+volumes:
+  events-data:
+    driver: local
