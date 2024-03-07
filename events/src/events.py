@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
@@ -6,7 +8,12 @@ from datetime import datetime
 app = Flask(__name__)
 CORS(app)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+mysqlconnector://root@events-database:3306/events'
+username = os.environ.get('MYSQL_USER')
+password = os.environ.get('MYSQL_PASS')
+server = os.environ.get('MYSQL_SERVER')
+db = os.environ.get('MYSQL_DB')
+
+app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{username}:{password}@{server}/{db}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -22,17 +29,19 @@ class Ticket(db.Model):
     event_id = db.Column(db.Integer, db.ForeignKey('events.event_id'), nullable=False)
     event = db.relationship('Event', backref=db.backref('tickets', lazy=True))
 
-    def __init__(self, ticket_type, price, availability):
+    def __init__(self, ticket_type, price, availability, event_id):
         self.ticket_type = ticket_type
         self.price = price
         self.availability = availability
+        self.event_id = event_id
 
     def json(self):
         return {
             "ticket_id": self.ticket_id,
             "ticket_type": self.ticket_type,
             "price": self.price,
-            "availability": self.availability
+            "availability": self.availability,
+            "event_id": self.event_id
         }
 
 # Event Model
