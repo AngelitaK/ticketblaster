@@ -1,11 +1,33 @@
-//env things
 require('dotenv').config();
-const apiKey = process.env.API_KEY;
-const secretKey = process.env.SECRET_KEY;
-console.log(secretKey);
+
+const pubKey = process.env.STRIPE_PUBKEY;
+const secretKey = process.env.STRIPE_SECRET_KEY;
+console.log("secret " + secretKey);
+
+// Access MySQL information from env
+const username = process.env.MYSQL_USER;
+const password = process.env.MYSQL_PASS;
+const server = process.env.MYSQL_SERVER;
+const db = process.env.MYSQL_DB;
+
+console.log(`Username: ${username}`);
+console.log(`Password: ${password}`);
+console.log(`Server: ${server}`);
+console.log(`Database: ${db}`);
+
+const mysqlConfig = {
+  user: username,
+  password: password,
+  host: server,
+  database: db,
+};
+
+//integrate with MySQL
+const bodyParser = require('body-parser');
+const Ticket = require('./models/Ticket');
+const Event = require('./models/Event');
 
 const express = require('express');
-const bodyParser = require('body-parser');
 const stripe = require('stripe')(secretKey);
 const cors = require('cors');
 
@@ -21,8 +43,29 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-
 app.use(bodyParser.json());
+
+// Endpoint to get all tickets
+app.get('/tickets', async (req, res) => {
+  try {
+    const tickets = await Ticket.findAll();
+    res.json(tickets);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ status: 'error', message: 'Internal server error' });
+  }
+});
+
+// Endpoint to get all events
+app.get('/events', async (req, res) => {
+  try {
+    const events = await Event.findAll({ include: Ticket });
+    res.json(events);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ status: 'error', message: 'Internal server error' });
+  }
+});
 
 // Endpoint for processing payments for RESALE tickets C2C
 app.post('/payment/v1/stripe/stripe_c2c/:payment_details', async (req, res) => {
