@@ -7,9 +7,20 @@ console.log(secretKey);
 const express = require('express');
 const bodyParser = require('body-parser');
 const stripe = require('stripe')(secretKey);
+const cors = require('cors');
 
 const app = express();
 const port = 5050;
+
+// Use cors middleware
+const corsOptions = {
+  origin: 'http://localhost',
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+
 
 app.use(bodyParser.json());
 
@@ -37,36 +48,41 @@ app.post('/payment/v1/stripe/stripe_c2c/:payment_details', async (req, res) => {
     });
 
     // Check payment results and take appropriate actions
+
+    // Payment successful, transfer money to seller
     if (buyerPaymentIntent.status === 'succeeded' && sellerPaymentIntent.status === 'succeeded') {
-      // Payment successful, transfer money to seller
       // Perform necessary actions and return confirmation
       res.json({ status: 'success', message: 'Payment successful' });
     } else {
       // Payment failed, handle accordingly
 
-      // Refund process for buyer 
-      if (buyerPaymentIntent.status === 'succeeded') {
-        const refund = await stripe.refunds.create({
-          payment_intent: buyerPaymentIntent.id,
-        });
-        console.log('Refund Process for Buyer (C2C):', refund);
-      }
+      // Refund process for failed payment
+      const refund = await stripe.refunds.create({
+        payment_intent: buyerPaymentIntent.id, // Refund to the buyer
+      });
 
-      // Refund process for seller
-      if (sellerPaymentIntent.status === 'succeeded') {
-        const refund = await stripe.refunds.create({
-          payment_intent: sellerPaymentIntent.id,
-        });
-        console.log('Refund Process for Seller (C2C):', refund);
-      }
+      console.log('Refund Process for Failed Payment (C2C):', refund);
 
       res.json({ status: 'error', message: 'Payment failed' });
     }
   } catch (error) {
+    // Handle errors, initiate refund, and log
     console.error(error);
+
+    // Refund process for errors
+    if (buyerPaymentIntent && buyerPaymentIntent.status === 'succeeded') {
+      // Refund to the buyer if paymentIntent for the buyer is successful
+      const refund = await stripe.refunds.create({
+        payment_intent: buyerPaymentIntent.id,
+      });
+
+      console.log('Refund Process for Error (C2C):', refund);
+    }
+
     res.status(500).json({ status: 'error', message: 'Internal server error' });
   }
 });
+
 
 // Endpoint for processing payments for NEW tickets B2C
 app.post('/payment/v1/stripe/stripe_b2c/:payment_details', async (req, res) => {
