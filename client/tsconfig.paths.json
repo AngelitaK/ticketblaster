@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "~shared/*": ["./src/shared/*"],
+      "~api": ["./src/features/api"],
+      "~auth": ["./src/features/auth"],
+      "~components/*": ["./src/components/*"],
+      "~pages/*": ["./src/pages/*"],
+      "~store/*": ["./src/shared/store/*"],
+      "~types/*": ["./src/shared/types/*"],
+      "~assets/*": ["./src/assets/*"],
+    }
+  }
+}
