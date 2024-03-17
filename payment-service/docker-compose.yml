@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  payment-service:
+    build: .
+    container_name: payment-service
+    ports:
+      - "5050:5050"
+    environment:
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASS: ${MYSQL_PASS}
+      MYSQL_SERVER: ${MYSQL_SERVER}
+      MYSQL_DB: ${MYSQL_DB}
+    env_file:
+      - .env
+
+  stripe-api:
+    image: stripe/stripe-cli
+    container_name: stripe-api
+    ports:
+      - "3000:3000"
+
+  events-database:
+    build: ./database
+    container_name: payment-database
+    volumes:
+      - payment-data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASS: ${MYSQL_PASS}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+
+volumes:
+  react-app-data:
+    driver: local
+  api-service-data:
+    driver: local
