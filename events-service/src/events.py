@@ -11,9 +11,9 @@ CORS(app)
 username = os.environ.get('MYSQL_USER')
 password = os.environ.get('MYSQL_PASS')
 server = os.environ.get('MYSQL_SERVER')
-db = os.environ.get('MYSQL_DB')
+db_name = os.environ.get('MYSQL_DB')
 
-app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{username}:{password}@{server}/{db}'
+app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{username}:{password}@{server}/{db_name}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
