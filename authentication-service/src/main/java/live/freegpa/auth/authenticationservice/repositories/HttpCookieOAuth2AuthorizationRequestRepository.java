@@ -19,7 +19,7 @@ import static live.freegpa.auth.authenticationservice.configs.security.SecurityC
 
 @Component
 public class HttpCookieOAuth2AuthorizationRequestRepository implements AuthorizationRequestRepository<OAuth2AuthorizationRequest> {
-    private static final int cookieExpireSeconds = 3605;  // Time to cookie expiry.
+    private static final int cookieExpireSeconds = 180;  // Time to cookie expiry.
     private static final Logger logger = LoggerFactory.getLogger(HttpCookieOAuth2AuthorizationRequestRepository.class);
 
 
@@ -46,13 +46,13 @@ public class HttpCookieOAuth2AuthorizationRequestRepository implements Authoriza
             .orElse(null);
     }
 
-    @Override
     /*
      * Persists the OAuth2AuthorizationRequest by associating it with the provided HttpServletRequest and/or HttpServletResponse.
      * @param authorizationRequest The OAuth2AuthorizationRequest.
      * @param request The HttpServletRequest.
      * @param response The HttpServlet Response.
      */
+    @Override
     public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest, HttpServletRequest request, HttpServletResponse response) {
         logger.debug("[AuthorizationRequestRepository] Entering saveAuthorizationRequest");
         logger.debug(OAUTH2_AUTHORIZATION_REQUEST_COOKIE_NAME);

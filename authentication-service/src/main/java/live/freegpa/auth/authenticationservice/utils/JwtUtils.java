@@ -120,7 +120,6 @@ public class JwtUtils {
 
     private void validateClaims(Claims claims) throws JwtValidationException, MalformedURLException {
         // Issuer validation
-        logger.debug(claims.getIssuer());
         String issuerUrl = "localhost:8080";
         if (!issuerUrl.equals(claims.getIssuer())) {
             logger.debug("[JwtUtils] Invalid issuer");

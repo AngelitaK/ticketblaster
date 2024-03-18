@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -22,6 +23,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Optional;
+
+import static live.freegpa.auth.authenticationservice.configs.security.SecurityConstants.*;
 
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
@@ -66,6 +69,6 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private String getJwtFromRequest(HttpServletRequest request) {
         Optional<Cookie> cookie = CookieUtils.getCookie(request, SecurityConstants.AUTH_COOKIE_NAME);
-        return cookie.map(jakarta.servlet.http.Cookie::getValue).orElse(null);
+        return cookie.map(Cookie::getValue).orElse(null);
     }
 }

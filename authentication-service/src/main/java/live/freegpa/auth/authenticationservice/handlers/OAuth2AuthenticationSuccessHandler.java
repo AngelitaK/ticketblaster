@@ -9,14 +9,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.util.UrlUtils;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.util.Assert;
 
 import java.io.IOException;
 import java.net.URI;
@@ -56,13 +61,42 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             }
 
             clearAuthenticationAttributes(request, response);
+
+            logger.debug("[SuccessHandler] Context Path: " + request.getContextPath());
+
+            String redirectUrl = calculateRedirectUrl(request.getContextPath(), targetUrl);
+            redirectUrl = response.encodeRedirectURL(redirectUrl);
+
+            logger.debug("[SuccessHandler] Redirect URI: " + redirectUrl);
+
             getRedirectStrategy().sendRedirect(request, response, targetUrl);
-            // SecurityContextHolder.getContext().setAuthentication(authentication);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
             logger.debug("[SuccessHandler] Exiting onAuthenticationSuccess");
         } catch (Exception ex) {
             logger.error("Error handling OAuth2 authentication success", ex);
             throw new BadRequestException("Failed to process authentication success");
         }
+    }
+
+    protected String calculateRedirectUrl(String contextPath, String url) {
+        if (!UrlUtils.isAbsoluteUrl(url)) {
+            return this.isContextRelative() ? url : contextPath + url;
+        } else if (!this.isContextRelative()) {
+            return url;
+        } else {
+            Assert.isTrue(url.contains(contextPath), "The fully qualified URL does not include context path.");
+            url = url.substring(url.lastIndexOf("://") + 3);
+            url = url.substring(url.indexOf(contextPath) + contextPath.length());
+            if (url.length() > 1 && url.charAt(0) == '/') {
+                url = url.substring(1);
+            }
+
+            return url;
+        }
+    }
+
+    protected boolean isContextRelative() {
+        return true;
     }
 
     @Override
@@ -86,9 +120,6 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
             logger.debug("[SuccessHandler] Exiting determineTargetUrl");
             CookieUtils.addCookie(response, AUTH_COOKIE_NAME, token, 24 * 60 * 60);
-            logger.debug("[SuccessHandler] Deleting auth request cookie");
-            CookieUtils.deleteCookie(request, response, OAUTH2_AUTHORIZATION_REQUEST_COOKIE_NAME);
-            logger.debug("[SuccessHandler] Deleted auth request cookie");
         } catch (Exception ex) {
             logger.error(ex.toString());
         }
