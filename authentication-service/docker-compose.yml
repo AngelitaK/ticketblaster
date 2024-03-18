@@ -9,8 +9,29 @@ services:
     env_file:
       - .env.local
     volumes:
-      - .:/app
       - gradle-cache:/root/.gradle
+      - ./src:/app/src
+    depends_on:
+      auth-service-db:
+        condition: service_healthy
+
+  auth-service-db:
+    build: ./database
+    container_name: auth-service-db
+    env_file:
+      - .env.local
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "mysqladmin ping -h localhost"
+      ]
+      timeout: 10s
+      retries: 10
 
 volumes:
   gradle-cache:
+    driver: local
+  db-data:
+    driver: local
