@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package booking;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+option java_multiple_files = true;
+option java_package = "com.esdproj.bookingservice.booking";
+option java_outer_classname = "BK";
+
+enum GrpcPaymentStatus {
+  PENDING = 0;
+  COMPLETED = 1;
+  FAILED = 2;
+}
+
+message GrpcNewBooking {
+  int64 event_id = 1;
+  double payment_amount = 2;
+  string ticket_numbers = 3;
+  GrpcPaymentStatus payment_status = 4;
+  google.protobuf.Timestamp timestamp = 5;
+  int64 buyer_id = 6;
+}
+
+message GrpcBooking {
+  int64 booking_id = 1;
+  int64 event_id = 2;
+  double payment_amount = 3;
+  string ticket_numbers = 4;
+  GrpcPaymentStatus payment_status = 5;
+  google.protobuf.Timestamp timestamp = 6;
+  int64 buyer_id = 7;
+}
+
+message CreateBookingRequest {
+  GrpcNewBooking booking = 1;
+}
+
+message CreateBookingResponse {
+  GrpcBooking booking = 1;
+}
+
+message GetBookingRequest {
+  int64 booking_id = 1;
+}
+
+message GetBookingResponse {
+  GrpcBooking booking = 1;
+}
+
+message GetBookingsRequest {  // TODO: Implement pagination.
+  int64 buyer_id = 1;
+}
+
+message GetBookingsResponse {
+  repeated GrpcBooking bookings = 1;
+}
+
+message DeleteBookingRequest {
+  int64 booking_id = 1;
+}
+
+service BookingManagementService {
+  rpc CreateNewBooking(CreateBookingRequest) returns (CreateBookingResponse) {}
+  rpc GetBookingById(GetBookingRequest) returns (GetBookingResponse) {}
+  rpc GetBookingsByUser(GetBookingsRequest) returns (GetBookingsResponse) {}
+  rpc DeleteBooking(DeleteBookingRequest) returns (google.protobuf.Empty) {}
+}
