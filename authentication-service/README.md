@@ -9,7 +9,10 @@ This service makes use of native user accounts, Google OAuth 2.0, and GitHub OAu
 <pre>
 C:.
 ├── database
+│   ├── 01-init.sh
 │   ├── 02-schema.sql
+│   ├── 03-mock-data.sql
+│   ├── 04-new-user.sql
 │   └── Dockerfile
 │
 ├── src
