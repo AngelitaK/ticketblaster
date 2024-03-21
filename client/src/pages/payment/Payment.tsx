@@ -8,6 +8,24 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 //To connect to stripe hosted checkout page
 const stripePromise = loadStripe(process.env.STRIPE_PUBKEY || '');
 
+// const session = await stripe.checkout.sessions.create({
+//   mode: "payment",
+//   line_items: [
+//     {
+//       price: "280", //test data only
+//       quantity: 1,
+//     },
+//   ],
+//   payment_intent_data: {
+//     application_fee_amount: 123,
+//     transfer_data: {
+//       destination: "{{CONNECTED_ACCOUNT_ID}}",
+//     },
+//   },
+//   success_url: "http://localhost:5050",
+//   cancel_url: "http://localhost:5050",
+// });
+
 const Payment: React.FC = () => {
   const toast = useToast();
 
