@@ -31,7 +31,7 @@ const Navbar = ({ ...rest }) => {
       zIndex="10"
       position="sticky"
       top={0}
-      bg={"gray.500"}
+      bg={"blue.500"}
       color={"white"}
       px={4}
     >

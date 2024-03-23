@@ -30,7 +30,7 @@ dependencies {
 	implementation("org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.2.RELEASE")
 
 	// Database connector dependencies
-	runtimeOnly("mysql:mysql-connector-java:8.0.32")
+	runtimeOnly("com.mysql:mysql-connector-j:8.2.0")
 
 	// Hot reloading capabilities
 	runtimeOnly("org.springframework.boot:spring-boot-devtools:3.2.3")

@@ -20,6 +20,7 @@ const LoginPage = lazy(() => import("~pages/auth/Login"));
 
 // Private Page
 const HomePage = lazy(() => import("~pages/home/Home"));
+const EventPage = lazy(() => import("~pages/event/Event"));
 
 const App = () => {
   const { isAuthenticated } = useAuth();
@@ -29,9 +30,9 @@ const App = () => {
         useAuthStore.setState({
           isAuthenticated: true,
           user: {
-            username: "Lucerne Loke",
+            username: "testuser",
             role: "User",
-            email: "lucerne@gmail.com"
+            email: "testuser@gmail.com"
           },
         });
       }
@@ -46,7 +47,7 @@ const App = () => {
     <Flex direction="column" minH="100vh" bg={"white"}>
       <Suspense fallback={<Loader />}>
         <Navbar />
-        <Box flex="1" bg="white">
+        <Box flex="1" bg="white" >
           <Suspense fallback={<Loader />}>
             <Routes>
               <Route
@@ -60,11 +61,15 @@ const App = () => {
               >
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/home" element={<HomePage />} />
+                <Route path="/events" element={<EventPage />} />
               </Route>
               <Route
                 element={<PrivateRoute isAuthenticated={isAuthenticated} />}
               >
-                <Route path="/home" element={<HomePage />} />
+                {/* TODO: Remove the following from public routes and uncomment. */}
+                {/*<Route path="/home" element={<HomePage />} />*/}
+                {/*<Route path="/events" element={<EventPage />} />*/}
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -1,14 +1,14 @@
 CREATE DATABASE IF NOT EXISTS authentication;
 USE authentication;
 
-CREATE TABLE IF NOT EXISTS users (
-    id INT NOT NULL AUTO_INCREMENT,
-    provider_id VARCHAR(255) NOT NULL,
-    name VARCHAR(255) NOT NULL,
-    email VARCHAR(100) NOT NULL,
-    image_url VARCHAR(255) NOT NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY unique_email (email)
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `provider_id` VARCHAR(255) NOT NULL,
+    `name` VARCHAR(255) NOT NULL,
+    `email` VARCHAR(100) NOT NULL,
+    `image_url` VARCHAR(255) NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY unique_email (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 

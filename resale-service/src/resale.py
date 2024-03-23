@@ -3,7 +3,7 @@ import json
 import os
 import logging
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
@@ -11,16 +11,16 @@ from werkzeug.middleware.dispatcher import DispatcherMiddleware
 app = Flask(__name__)
 CORS(app)
 
-logging.basicConfig(filename='logging.txt', filemode='a',level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(filename="logging.txt", filemode="a", level=logging.DEBUG, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
-username = os.environ.get('MYSQL_USER')
-password = os.environ.get('MYSQL_PASS')
-server = os.environ.get('MYSQL_SERVER')
-db_name = os.environ.get('MYSQL_DB')
+username = os.environ.get("MYSQL_USER")
+password = os.environ.get("MYSQL_PASS")
+server = os.environ.get("MYSQL_SERVER")
+db_name = os.environ.get("MYSQL_DB")
 
-app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{username}:{password}@{server}/{db_name}'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.wsgi_app = DispatcherMiddleware(app.wsgi_app, {'/api/v1/resale': app.wsgi_app})
+app.config["SQLALCHEMY_DATABASE_URI"] = f"mysql+mysqlconnector://{username}:{password}@{server}/{db_name}"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.wsgi_app = DispatcherMiddleware(Response("Not Found", status=404), {"/api/v1/resale": app.wsgi_app})
 
 db = SQLAlchemy(app)
 
@@ -39,7 +39,7 @@ class PaymentStatus(enum.Enum):
 
 # Listing Model
 class Listing(db.Model):
-    __tablename__ = 'listings'
+    __tablename__ = "listings"
 
     listing_id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, nullable=False)
@@ -48,14 +48,16 @@ class Listing(db.Model):
     resale_status = db.Column(db.Enum(ResaleStatus))
     payment_status = db.Column(db.Enum(PaymentStatus))
     seller_id = db.Column(db.Integer, nullable=False)
+    buyer_id = db.Column(db.Integer, nullable=True)
 
-    def __init__(self, event_id, listing_amount, ticket_numbers, resale_status, payment_status, seller_id):
+    def __init__(self, event_id, listing_amount, ticket_numbers, resale_status, payment_status, seller_id, buyer_id):
         self.event_id = event_id
         self.listing_amount = listing_amount
         self.ticket_numbers = json.dumps(ticket_numbers)
         self.resale_status = ResaleStatus(resale_status).name
         self.payment_status = PaymentStatus(payment_status).name
         self.seller_id = seller_id
+        self.buyer_id = buyer_id
 
     def json(self):
         return {
@@ -65,32 +67,24 @@ class Listing(db.Model):
             "ticket_numbers": json.loads(self.ticket_numbers),
             "resale_status": ResaleStatus(self.resale_status).value,
             "payment_status": PaymentStatus(self.payment_status).value,
-            "seller_id": self.seller_id
+            "seller_id": self.seller_id,
+            "buyer_id": self.buyer_id
         }
 
 
-# Purchase Model
-class Purchase(db.Model):
-    __tablename__ = 'purchases'
-
-    purchase_id = db.Column(db.Integer, primary_key=True)
-    listing_id = db.Column(db.Integer, nullable=False)
-    buyer_id = db.Column(db.Integer, nullable=False)
-    
-    def __init__(self, listing_id, buyer_id):
-        self.listing_id = listing_id
-        self.buyer_id = buyer_id
-
-    def json(self):
-        return {
-            "purchase_id": self.purchase_id,
-            "listing_id": self.listing_id,
-            "buyer_id": self.buyer_id,
+# Healthcheck
+@app.route("/healthcheck", methods=["GET"])
+def healthcheck():
+    return jsonify(
+        {
+            "code": 200,
+            "message": "Resale service is running!"
         }
+    )
 
 
 # List tickets for resale
-@app.route("/list_tickets", methods=['POST'])
+@app.route("/list_tickets", methods=["POST"])
 def create_listing():
     data = request.get_json()
     
@@ -103,9 +97,9 @@ def create_listing():
         return jsonify(
             {
                 "code": 500,
-                "message": "An error occurred creating the ticket."
+                "message": "An error occurred while attempting to create the listing."
             }
-        ), 500
+        )
 
     return jsonify(
         {
@@ -136,9 +130,8 @@ def get_listing(listing_id):
 
 
 # Get all listings (All filter by event)
-@app.route("/get_listings/<int:event_id>", methods=['GET'])
+@app.route("/get_listings/<int:event_id>", methods=["GET"])
 def get_listing_by_event(event_id):
-    logging.info(f'mysql+mysqlconnector://{username}:{password}@{server}/{db_name}')
     listings = Listing.query.filter(Listing.event_id == event_id).all()
     
     if len(listings):
@@ -200,6 +193,7 @@ def update_payment_status():
         data = request.get_json()
         listing_id = data["listing_id"]
         payment_status = data["payment_status"]
+        buyer_id = data["buyer_id"]
 
         listing = Listing.query.filter_by(listing_id=listing_id).first()
         logging.debug(f"Result: {listing}")
@@ -213,6 +207,7 @@ def update_payment_status():
             )
             
         listing.payment_status = PaymentStatus(payment_status).name
+        listing.buyer_id = buyer_id
         db.session.commit()
     except:
         return jsonify(
