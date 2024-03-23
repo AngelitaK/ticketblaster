@@ -16,7 +16,7 @@ const PublicRoute = ({
   const location = useLocation();
 
   if (isAuthenticated && strict) {
-    return <Navigate to="/admin-panel" state={{ from: location }} replace />;
+    return <Navigate to="/home" state={{ from: location }} replace />;
   }
 
   return <Outlet />;
