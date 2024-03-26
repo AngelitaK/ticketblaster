@@ -1,17 +1,27 @@
 import enum
 import json
 import os
+import sys
 import logging
+
+from waitress import serve
 
 from flask import Flask, request, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
+from werkzeug.serving import run_simple
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 
-app = Flask(__name__)
+if getattr(sys, 'frozen', False):
+    template_folder = os.path.join(sys._MEIPASS, 'templates')
+    static_folder = os.path.join(sys._MEIPASS, 'static')
+    app = Flask(__name__, template_folder=template_folder, static_folder=static_folder)
+else:
+    app = Flask(__name__)
+
 CORS(app)
 
-logging.basicConfig(filename="logging.txt", filemode="a", level=logging.DEBUG, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logging.basicConfig(level=logging.DEBUG, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
 username = os.environ.get("MYSQL_USER")
 password = os.environ.get("MYSQL_PASS")
@@ -20,6 +30,7 @@ db_name = os.environ.get("MYSQL_DB")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = f"mysql+mysqlconnector://{username}:{password}@{server}/{db_name}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
 app.wsgi_app = DispatcherMiddleware(Response("Not Found", status=404), {"/api/v1/resale": app.wsgi_app})
 
 db = SQLAlchemy(app)
@@ -75,6 +86,7 @@ class Listing(db.Model):
 # Healthcheck
 @app.route("/healthcheck", methods=["GET"])
 def healthcheck():
+    logging.info("Healthcheck endpoint reached.")
     return jsonify(
         {
             "code": 200,
@@ -86,6 +98,7 @@ def healthcheck():
 # List tickets for resale
 @app.route("/list_tickets", methods=["POST"])
 def create_listing():
+    logging.info("Create listing endpoint reached.")
     data = request.get_json()
     
     listing = Listing(**data)
@@ -111,6 +124,7 @@ def create_listing():
 
 @app.route("/get_listing/<int:listing_id>", methods=["GET"])
 def get_listing(listing_id):
+    logging.info("Get listing endpoint reached.")
     listing = Listing.query.get(listing_id)
      # listing = db.get_or_404(Listing, listing_id)  TODO: Try except HttpException
 
@@ -132,6 +146,7 @@ def get_listing(listing_id):
 # Get all listings (All filter by event)
 @app.route("/get_listings/<int:event_id>", methods=["GET"])
 def get_listing_by_event(event_id):
+    logging.info("Get listing by event endpoint reached.")
     listings = Listing.query.filter(Listing.event_id == event_id).all()
     
     if len(listings):
@@ -153,6 +168,7 @@ def get_listing_by_event(event_id):
 
 @app.route("/update_resale_status", methods=["PATCH"])
 def update_resale_status():
+    logging.info("Update resale status endpoint reached.")
     try:
         data = request.get_json()
         listing_id = data["listing_id"]
@@ -189,6 +205,7 @@ def update_resale_status():
 
 @app.route("/update_payment_status", methods=["PATCH"])
 def update_payment_status():
+    logging.info("Update payment status endpoint reached.")
     try:
         data = request.get_json()
         listing_id = data["listing_id"]
@@ -228,4 +245,4 @@ def update_payment_status():
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    serve(app, host='0.0.0.0', port=5000)
