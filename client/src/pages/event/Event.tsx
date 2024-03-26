@@ -48,7 +48,7 @@ const Event = () => {
           </Heading>
           <Flex>
             <Box>
-              <Searchbar 
+              <Searchbar
                 isExpanded={true}
                 collapseOnClear={false}
                 placeholder="Search events"
@@ -68,12 +68,12 @@ const Event = () => {
               >
                 {events.map((event) => (
                 <Box key={event.event_id} height="100%">
-                  <Card                  
+                  <Card
                     id={event.event_id}
                     title={event.event_name}
                     description={event.event_details}
                     location={event.event_location}
-                    datetime={event.event_datetime} 
+                    datetime={event.event_datetime}
                   />
                 </Box>
                 ))}
