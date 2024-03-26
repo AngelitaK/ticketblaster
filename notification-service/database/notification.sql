@@ -29,25 +29,27 @@ USE `notification_db`;
 -- Table structure for table `notification`
 --
 
-DROP TABLE IF EXISTS `notification`;
-CREATE TABLE IF NOT EXISTS `notification`(
-  `booking_id` varchar(255) PRIMARY KEY,
-  `user_email` varchar(255) NOT NULL,
-  `user_name` varchar(255) NOT NULL,
-  `payment_status` varchar(50) DEFAULT 'Pending'
-  `resale_id` varchar(50) NOT NULL
-)ENGINE=InnoDB DEFAULT CHARSET=utf8;
+CREATE TABLE IF NOT EXISTS listings (
+    listing_id INT NOT NULL AUTO_INCREMENT,
+    event_id INT NOT NULL,
+    listing_amount DECIMAL(7, 2) NOT NULL,
+    ticket_numbers VARCHAR(255) NOT NULL,
+    resale_status ENUM('LISTED', 'SOLD', 'CANCELLED') DEFAULT NULL,
+    payment_status ENUM('PENDING', 'COMPLETED', 'FAILED') DEFAULT NULL,
+    seller_id INT NOT NULL,
+    buyer_id INT DEFAULT NULL,
+    PRIMARY KEY (listing_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Dumping data for table `notification`
---
-
-INSERT INTO `notification` (`booking_id`, `user_email`, `user_name`, `payment_status`) VALUES
-('1234567890', 'user1@example.com', 'John Doe', 'Success','6723496540'),
-('2345678901', 'user2@example.com', 'Jane Doe', 'Failed','6723496541'),
-('3456789012', 'user3@example.com', 'Bob Smith', 'Success','6723496542'),
-('4567890123', 'user4@example.com', 'Alice Johnson', 'Success','6723496543');
-COMMIT;
+CREATE TABLE IF NOT EXISTS `users` (
+   `id` INT NOT NULL AUTO_INCREMENT,
+   `provider_id` VARCHAR(255) NOT NULL,
+   `name` VARCHAR(255) NOT NULL,
+   `email` VARCHAR(100) NOT NULL,
+   `image_url` VARCHAR(255) NOT NULL,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY unique_email (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
