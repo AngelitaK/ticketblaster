@@ -1,5 +1,25 @@
 require('dotenv').config();
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+const connection = require('../server'); // Import MySQL connection
+
+// Function to fetch data from the ticketblaster table
+const getTicketData = async (req, res) => {
+  try {
+    connection.query('SELECT * FROM ticketblaster', (err, results) => {
+      if (err) {
+        console.error('Error fetching ticket data: ' + err.stack);
+        res.status(500).json({ error: 'Error fetching ticket data' });
+        return;
+      }
+      console.log(results);
+      // Send the fetched data as response
+      res.status(200).json({ data: results });
+    });
+  } catch (error) {
+    console.error('Error fetching ticket data: ' + error.stack);
+    res.status(500).json({ error: 'Error fetching ticket data' });
+  }
+};
 
 // Function to create a Stripe Connect Express account
 const createStripeAccount = async () => {
@@ -12,8 +32,8 @@ const createStripeAccount = async () => {
     // Create an account link for onboarding
     const accountLink = await stripe.accountLinks.create({
       account: account.id,
-      refresh_url: "http://localhost:5050", 
-      return_url: "http://localhost:5050", 
+      refresh_url: "http://localhost:5173/payment", 
+      return_url: "http://localhost:5173/payment", 
       type: "account_onboarding",
     });
 
@@ -70,6 +90,7 @@ const webhook = async (req, res) => {
 module.exports = {
   // processStripePaymentC2C,
   // processStripePaymentB2C,
+  getTicketData,
   stripeSignUp,
   webhook,
 };
