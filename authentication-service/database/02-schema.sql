@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS `users` (
     UNIQUE KEY unique_email (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
 CREATE TABLE IF NOT EXISTS `roles` (
     `id` INT NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(60) NOT NULL,
