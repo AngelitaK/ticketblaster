@@ -20,7 +20,7 @@
     "mysql": "^2.18.1",
     "mysql2": "^3.9.2",
     "sequelize": "^6.37.1",
-    "stripe": "^14.21.0"
+    "stripe": "^14.22.0"
   },
   "devDependencies": {
     "@faker-js/faker": "^8.4.1"
