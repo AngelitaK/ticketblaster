@@ -120,7 +120,7 @@ const Payment: React.FC = () => {
       //create stripe product to push into stripe
       const products = [];
       for (const ticket of checkoutTickets) {
-        // console.log(ticket);
+        console.log(ticket);
 
         const type = ticket.ticket_type;
         const price = parseFloat(ticket.price);
