@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  purchase-resale-ticket-orchestrator:
+    build: .
+    container_name: purchase-resale-ticket-orchestrator
+    ports:
+      - "5001:5001"
+    env_file:
+      - .env.local
+    volumes:
+      - ./logging.txt:/app/logging.txt
+    depends_on:
+      resale-service:
+        condition: service_healthy
+
+#  consul:
+#    image: hashicorp/consul:1.18.1
+#    container_name: consul
+#    healthcheck:
+#      test: [ "CMD-SHELL", "curl -f http://localhost:8500" ]
+#      interval: 10s
+#      timeout: 500s
+#      retries: 50
+#      start_period: 10s
+#
+#  purchase-resale-ticket-database:
+#    build: ./database
+#    container_name: purchase-resale-ticket-database
+#    volumes:
+#      - purchase-resale-ticket-data:/var/lib/mysql
+#    restart: always
+#    env_file:
+#      - .env.local
+#    environment:
+#      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+#    healthcheck:
+#      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 5s
+
+  resale-service:
+    build: ../resale-service
+    container_name: resale-service
+    ports:
+      - "5000:5000"
+    env_file:
+      - ../resale-service/.env.local
+    depends_on:
+      resale-database:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl --fail resale-service:5000/api/v1/resale/healthcheck || exit 1" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 35s
+
+  resale-database:
+    build: ../resale-service/database
+    container_name: resale-database
+    volumes:
+      - resale-data:/var/lib/mysql
+    restart: always
+    env_file:
+      - ../resale-service/.env.local
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 15s
+
+volumes:
+#  purchase-resale-ticket-data:
+#    driver: local
+  resale-data:
+    driver: local
