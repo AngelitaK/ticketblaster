@@ -10,18 +10,6 @@ services:
       payment-database:
         condition: service_healthy
     
-    # environment:
-    #   MYSQL_USER: ${MYSQL_USER}
-    #   MYSQL_PASS: ${MYSQL_PASS}
-    #   MYSQL_SERVER: ${MYSQL_SERVER}
-    #   MYSQL_DB: ${MYSQL_DB}
-
-  # stripe-api:
-  #   image: stripe/stripe-cli
-  #   container_name: stripe-api
-  #   ports:
-  #     - "3000:3000"
-
   payment-database:
     build: ./database
     container_name: payment_database
@@ -38,7 +26,3 @@ services:
 volumes:
   payment-data:
     driver: local
-  # react-app-data:
-  #   driver: local
-  # api-service-data:
-  #   driver: local
