@@ -7,12 +7,11 @@ import {
   SimpleGrid,
   Container,
   Stack,
-  Button,
   Input,
   InputGroup,
   InputLeftElement,
 } from "@chakra-ui/react";
-import { PhoneIcon, SearchIcon } from "@chakra-ui/icons";
+import { SearchIcon } from "@chakra-ui/icons";
 
 import { EventData } from "~types/data";
 import { generateEventData } from "~shared/util/MockEventData";

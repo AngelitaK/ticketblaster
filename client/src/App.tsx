@@ -5,6 +5,7 @@ import { Box, Flex } from "@chakra-ui/react";
 import useAuthStore from "~shared/store/AuthStore";
 
 import { useAuth } from "~auth";
+import CreateEvent from "~pages/event/CreateEvent";
 
 const Loader = lazy(() => import("~components/loader/Loader"));
 const NotFound = lazy(() => import("~pages/notfound/NotFound"));
@@ -63,6 +64,7 @@ const App = () => {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/home" element={<HomePage />} />
                 <Route path="/events" element={<EventPage />} />
+                <Route path="/createEvent" element={<CreateEvent />} />
               </Route>
               <Route
                 element={<PrivateRoute isAuthenticated={isAuthenticated} />}
