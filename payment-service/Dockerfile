@@ -14,7 +14,7 @@ RUN npm install
 COPY . .
 
 # Expose the port that your app will run on
-EXPOSE 5000
+EXPOSE 5050
 
 # Specify the command to run on container start
 CMD ["node", "server.js"]

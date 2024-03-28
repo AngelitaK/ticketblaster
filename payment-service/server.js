@@ -3,20 +3,12 @@ require('dotenv').config();
 const express = require('express');
 const app = express();
 const port = 5050;
-const cors = require('cors');
-const mysql = require('mysql');
-const bodyParser = require('body-parser');
-const paymentRoutes = require('./routes/payment.routes');
+const mysql = require('mysql2');
+
+app.use(express.json())
 
 const secretKey = process.env.STRIPE_SECRET_KEY;
 console.log("secret " + secretKey);
-
-// Use cors middleware
-// const corsOptions = {
-//   origin: 'http://localhost',
-//   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-//   credentials: true,
-// };
 
 // Create MySQL connection
 const connection = mysql.createConnection({
@@ -38,14 +30,11 @@ connection.connect((err) => {
   console.log('Connected to MySQL database as id ' + connection.threadId);
 });
 
-app.use(bodyParser.json());
-app.use(cors);
-
-// Routes
-app.use('/routes', paymentRoutes);
-
 app.listen(port, () => {
   console.log(`Payment microservice listening at http://localhost:${port}`);
 });
+
+// Routes
+app.use('/api', require('./routes/payment.routes'));
 
 module.exports = connection;

@@ -4,7 +4,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Box, Button, Text } from "@chakra-ui/react";
 import { useAuth } from "~auth";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 //doesnt work, need to fix
 const stripePublicKey = import.meta.env.STRIPE_PUBKEY;
@@ -17,42 +17,21 @@ const publicKey =
 const secretKey =
   "sk_test_51Orlj9CtR7b5DW8lR1JllVkBRGk1pLoD1kYDQBFEBicGu709vUzlwCNaFapbmX1yicnCBCnymB9vSB2xjuGNDuX2000FiPhEwa";
 
-//place here first
-// const session = await stripe.checkout.sessions.create({
-//   mode: "payment",
-//   line_items: [
-//     {
-//       price: "280", //test data only
-//       quantity: 1,
-//     },
-//   ],
-//   payment_intent_data: {
-//     application_fee_amount: 123,
-////transfer data is only for user to user
-//     transfer_data: {
-//       destination: "acct_1OwhYzE48fSaRjF6",
-//     },
-//   },
-//   success_url: "http://localhost:5050",
-//   cancel_url: "http://localhost:5050",
-// });
-
-//load stripe
+  //load stripe
 // const stripePromise = loadStripe(publicKey);
 const stripe = new Stripe(secretKey, { apiVersion: "2023-10-16" });
 
 //tax rate
 const taxRate = await stripe.taxRates.create({
-  display_name: 'Tax',
+  display_name: "Tax",
   inclusive: false,
-  percentage: 1,
-  country: 'SG',
-  description: 'Tax',
+  percentage: 1.5,
+  country: "SG",
+  description: "Tax",
 });
 
-console.log(taxRate);
-
 const Payment: React.FC = () => {
+
   //check if stripe is initialised
   if (!stripe) {
     console.error("Stripe is not initialised.");
@@ -61,22 +40,16 @@ const Payment: React.FC = () => {
   // console.log(stripe);
 
   //For new tickets
-  const createCheckoutSessionC2B = async () => {
-    console.log("test c2b");
-
+  const createCheckoutSessionB2C = async () => {
     try {
-      //stripe promise loading
-      // const stripeP = await stripePromise;
-
       const response = await fetch("/getData.json");
       if (!response.ok) {
-        alert("Error fetching information. Please try again")
+        alert("Error fetching information. Please try again");
         throw new Error("Error fetching information");
       }
 
       const responseData = await response.json();
       const checkoutTickets = responseData.data;
-      // console.log(checkoutTickets);
 
       //create stripe product to push into stripe
       const products = [];
@@ -108,7 +81,7 @@ const Payment: React.FC = () => {
       const lineItems = products.map((item) => ({
         price: item.priceStripe.id,
         quantity: 1,
-        tax_rates: [taxRate.id]
+        tax_rates: [taxRate.id],
       }));
 
       //create session to connect to stripe
@@ -118,7 +91,7 @@ const Payment: React.FC = () => {
         success_url: "http://localhost:5173/payment",
         cancel_url: "http://localhost:5173/payment",
       });
-      
+
       console.log(session.url);
 
       if (!session.url) {
@@ -126,41 +99,38 @@ const Payment: React.FC = () => {
       }
 
       window.location.href = session.url;
-
     } catch (error) {
-      alert("Error! Please try again")
+      alert("Error! Please try again");
       console.error(error);
     }
   };
 
+  //for resale ticket
   const createCheckoutSessionC2C = async () => {
-    console.log("test2");
-
     try {
-      //stripe promise loading
-      const response = await fetch("/getData.json");
+      const response = await fetch("/resaleData.json");
       if (!response.ok) {
+        alert("Error fetching information. Please try again");
         throw new Error("Error fetching information");
       }
 
       const responseData = await response.json();
       const checkoutTickets = responseData.data;
-      console.log(checkoutTickets);
 
-      //create stripe product
+      //create stripe product to push into stripe
       const products = [];
-
       for (const ticket of checkoutTickets) {
-        console.log(ticket);
+        // console.log(ticket);
 
         const type = ticket.ticket_type;
         const price = parseFloat(ticket.price);
         const eventName = ticket.event_name;
+        const name = eventName + " " + type + " Ticket";
 
-        //test
         const product = await stripe.products.create({
-          name: eventName + " " + type,
+          name: name,
         });
+        console.log(product);
 
         const priceInCents = Math.round(price * 100);
 
@@ -169,32 +139,70 @@ const Payment: React.FC = () => {
           unit_amount: priceInCents,
           currency: "sgd",
         });
-
-        products.push({ product, priceStripe });
+        products.push({ product, priceStripe }); //push the product(ticket) to stripe
       }
+
+      const lineItems = products.map((item) => ({
+        price: item.priceStripe.id,
+        quantity: 1,
+        tax_rates: [taxRate.id],
+      }));
+      console.log(lineItems);
+
+      const sellerID = checkoutTickets.map((ticket: any) => ticket.seller_stripe_id);
+      console.log(sellerID[0]);
+      
+      //create session to connect to stripe
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        line_items: lineItems,
+        payment_intent_data: {
+          application_fee_amount: 300,
+          //transfer data is only for user to user
+          transfer_data: {
+            destination: sellerID[0],
+          },
+        },
+        success_url: "http://localhost:5173/payment",
+        cancel_url: "http://localhost:5173/payment",
+      });
+
+      console.log(session.url);
+
+      if (!session.url) {
+        return alert("not working");
+      }
+
+      window.location.href = session.url;
     } catch (error) {
-      console.log(error);
+      alert("Error! Please try again");
+      console.error(error);
     }
   };
 
   return (
-    <Box h="100vh" w="100%">
+    <Box
+      h="100vh"
+      w="100%"
+      display="flex"
+      flexDirection="column"
+      alignItems="center"
+      justifyContent="center"
+    >
       <Helmet>
         <title>Payment</title>
         <meta name="description" content="Payment" />
       </Helmet>
 
       {/* customer to business */}
-      <Button onClick={createCheckoutSessionC2B} colorScheme="blue">
+      <Button onClick={createCheckoutSessionB2C} colorScheme="blue" mb={4}>
         Checkout New Tickets
       </Button>
 
       {/* customer to customer */}
-      <Button onClick={createCheckoutSessionC2C} colorScheme="blue">
+      <Button onClick={createCheckoutSessionC2C} colorScheme="blue" mb={4}>
         Checkout Customer to Customer
       </Button>
-
-      <Text>pls work</Text>
     </Box>
   );
 };

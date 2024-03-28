@@ -1,4 +1,3 @@
-require('dotenv').config();
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const connection = require('../server'); // Import MySQL connection
 
@@ -62,7 +61,10 @@ const stripeSignUp = async (req, res) => {
 
 //To check for payment intent success ONLY
 const webhook = async (req, res) => {
+  console.log("webhook called");
+
   const event = req.body;
+  console.log(event);
 
   // Handle the event
   switch (event.type) {
