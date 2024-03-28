@@ -24,7 +24,7 @@ const isAxiosError = (error: unknown): error is AxiosError => {
  */
 const handleDefaultError = (error: unknown, toast: ToastFunction) => {
     let errorMessage = "An unexpected error occurred";
-  
+
     if (error instanceof Error) {
       // If error is an instance of the Error class
       errorMessage = error.message;
@@ -37,7 +37,7 @@ const handleDefaultError = (error: unknown, toast: ToastFunction) => {
       const errorObj = error as { [key: string]: any };
       errorMessage = errorObj.message || JSON.stringify(errorObj);
     }
-  
+
     // Display the error message in a toast
     toast({
       title: "Error",

@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  booking-service:
+    build: .
+    container_name: booking-service
+    ports:
+      - '9090:9090'
+    volumes:
+      - gradle-cache:/root/.gradle
+    env_file:
+      - .env.local
+    depends_on:
+      booking-database:
+        condition: service_healthy
+
+  booking-database:
+    build: ./database
+    container_name: booking-database
+    volumes:
+      - booking-data:/var/lib/mysql
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "mysqladmin ping -h localhost"
+      ]
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  gradle-cache:
+    driver: local
+  booking-data:
+    driver: local

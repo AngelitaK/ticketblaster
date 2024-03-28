@@ -1,7 +1,9 @@
+import 'inter-ui/inter.css'
+
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { ChakraProvider } from "@chakra-ui/react";
+import { ThemeProvider } from '@opengovsg/design-system-react'
 import { HelmetProvider } from "react-helmet-async";
 
 import customTheme from "~shared/theme";
@@ -16,7 +18,7 @@ const rootElement = document.getElementById("root");
 if (rootElement) {
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
-      <ChakraProvider theme={customTheme}>
+      <ThemeProvider theme={customTheme}>
           <BrowserRouter>
             <AuthProvider>
               <HelmetProvider context={helmetContext}>
@@ -24,7 +26,7 @@ if (rootElement) {
               </HelmetProvider>
             </AuthProvider>
           </BrowserRouter>
-      </ChakraProvider>
+      </ThemeProvider>
     </React.StrictMode>,
   );
 }

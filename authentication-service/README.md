@@ -1,13 +1,18 @@
 <h4>TicketBlaster Authentication Service</h4>
-Overview
+<h6>Overview</h6>
 
 This service makes use of native user accounts, Google OAuth 2.0, and GitHub OAuth 2.0 to authenticate users.
+
+<h6>Authentication Process</h6>
 
 <h6>Project File Structure</h6>
 <pre>
 C:.
 ├── database
+│   ├── 01-init.sh
 │   ├── 02-schema.sql
+│   ├── 03-mock-data.sql
+│   ├── 04-new-user.sql
 │   └── Dockerfile
 │
 ├── src

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  resale-service:
+    build: .
+    container_name: resale-service
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env.local
+    volumes:
+      - ./logging.txt:/app/logging.txt
+    depends_on:
+      resale-database:
+        condition: service_healthy
+
+  resale-database:
+    build: ./database
+    container_name: resale-database
+    volumes:
+      - resale-data:/var/lib/mysql
+    restart: always
+    env_file:
+      - .env.local
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 30s
+
+volumes:
+  resale-data:
+    driver: local

@@ -45,7 +45,7 @@ const SocialButton = ({
 
 const Footer = () => {
   return (
-    <Box bg={"gray.500"} color={"white"} ml={0}>
+    <Box bg={"blue.500"} color={"white"} ml={0}>
       <Container
         as={Stack}
         py={4}
@@ -57,7 +57,7 @@ const Footer = () => {
       >
         <Logo destination="/" />
         <Text>
-          © {new Date().getFullYear()} Lucerne. All rights reserved
+          © {new Date().getFullYear()} TicketBlaster. All rights reserved
         </Text>
         <Stack direction={"row"} spacing={6}>
           <SocialButton label={"Twitter"} href={"#"}>
