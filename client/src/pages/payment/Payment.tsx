@@ -1,10 +1,8 @@
-import { loadStripe } from "@stripe/stripe-js";
 import Stripe from "stripe";
 import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Box, Button, Text } from "@chakra-ui/react";
 import { useAuth } from "~auth";
-import { useNavigate } from "react-router-dom";
 
 //doesnt work, need to fix
 const stripePublicKey = import.meta.env.STRIPE_PUBKEY;

@@ -20,18 +20,18 @@ services:
   #   ports:
   #     - "3000:3000"
 
-  # events-database:
-  #   build: ./database
-  #   container_name: payment-database
-  #   volumes:
-  #     - payment-data:/var/lib/mysql
-  #   restart: always
-  #   environment:
-  #     MYSQL_USER: ${MYSQL_USER}
-  #     MYSQL_PASS: ${MYSQL_PASS}
-  #     MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+  payment-database:
+    build: ./database
+    container_name: payment-database
+    volumes:
+      - payment-data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: true
 
-# volumes:
+volumes:
+  payment-data:
+    driver: local
   # react-app-data:
   #   driver: local
   # api-service-data:
