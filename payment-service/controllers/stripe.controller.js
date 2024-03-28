@@ -1,24 +1,24 @@
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
-// const connection = require("../server"); // Import MySQL connection
+const connection = require("../server"); // Import MySQL connection
 
 // Function to fetch data from the ticketblaster table
-// const getTicketData = async (req, res) => {
-//   try {
-//     connection.query("SELECT * FROM ticketblaster", (err, results) => {
-//       if (err) {
-//         console.error("Error fetching ticket data: " + err.stack);
-//         res.status(500).json({ error: "Error fetching ticket data" });
-//         return;
-//       }
-//       console.log(results);
-//       // Send the fetched data as response
-//       res.status(200).json({ data: results });
-//     });
-//   } catch (error) {
-//     console.error("Error fetching ticket data: " + error.stack);
-//     res.status(500).json({ error: "Error fetching ticket data" });
-//   }
-// };
+const getTicketData = async (req, res) => {
+  try {
+    connection.query("SELECT * FROM ticketblaster", (err, results) => {
+      if (err) {
+        console.error("Error fetching ticket data: " + err.stack);
+        res.status(500).json({ error: "Error fetching ticket data" });
+        return;
+      }
+      console.log(results);
+      // Send the fetched data as response
+      res.status(200).json({ data: results });
+    });
+  } catch (error) {
+    console.error("Error fetching ticket data: " + error.stack);
+    res.status(500).json({ error: "Error fetching ticket data" });
+  }
+};
 
 // Function to create a Stripe Connect Express account
 const createStripeAccount = async () => {
