@@ -10,12 +10,15 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
+  Button,
 } from "@chakra-ui/react";
-import { SearchIcon } from "@chakra-ui/icons";
+import { AddIcon, SearchIcon } from "@chakra-ui/icons";
 
 import { EventData } from "~types/data";
 import { generateEventData } from "~shared/util/MockEventData";
 import Card from "~components/card/Card";
+import { Link as ReactRouterLink } from 'react-router-dom'
+import { Link as ChakraLink } from '@chakra-ui/react'
 
 const Event = () => {
   const [events, setEvents] = useState<EventData[]>([]);
@@ -74,13 +77,16 @@ const Event = () => {
                 onKeyPress={handleKeyPress}
               />
             </InputGroup>
-            {/* <Button
-              leftIcon={<SearchIcon />}
-              ml={2}
-              onClick={handleSearch}
-            >
-              Search
-            </Button> */}
+            <ChakraLink as={ReactRouterLink} to="/createEvent">
+              <Button
+                colorScheme="green"
+                leftIcon={<AddIcon />}
+                ml={2}
+                onClick={handleSearch}
+              >
+                Create Event
+              </Button>
+            </ChakraLink>
           </Flex>
           <Flex>
             <SimpleGrid
