@@ -2,13 +2,12 @@ const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const connection = require("../server"); // Import MySQL connection
 
 // Function to fetch data from the ticketblaster table
-const getTicketData = async (req, res) => {
+const getPaymentInfo = async (req, res) => {
   try {
-    connection.query("SELECT * FROM ticketblaster", (err, results) => {
+    connection.query("SELECT * FROM paymentinfo", (err, results) => {
       if (err) {
         console.error("Error fetching ticket data: " + err.stack);
-        res.status(500).json({ error: "Error fetching ticket data" });
-        return;
+        return res.status(500).json({ error: "Error fetching ticket data" });;
       }
       console.log(results);
       // Send the fetched data as response
@@ -115,7 +114,7 @@ const webhook = async (req, res) => {
 module.exports = {
   // processStripePaymentC2C,
   // processStripePaymentB2C,
-  // getTicketData,
+  getPaymentInfo,
   stripeSignUp,
   webhook,
 };
