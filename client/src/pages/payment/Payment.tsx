@@ -18,15 +18,6 @@ const secretKey =
 // const stripePromise = loadStripe(publicKey);
 const stripe = new Stripe(secretKey, { apiVersion: "2023-10-16" });
 
-//tax rate
-const taxRate = await stripe.taxRates.create({
-  display_name: "Tax",
-  inclusive: false,
-  percentage: 1.5,
-  country: "SG",
-  description: "Tax",
-});
-
 const Payment: React.FC = () => {
   //check if stripe is initialised
   if (!stripe) {
@@ -67,83 +58,6 @@ const Payment: React.FC = () => {
   };
 
   //for resale ticket
-  // const createCheckoutSessionC2C = async () => {
-  //   try {
-  //     const response = await fetch("/resaleData.json");
-  //     if (!response.ok) {
-  //       alert("Error fetching information. Please try again");
-  //       throw new Error("Error fetching information");
-  //     }
-
-  //     const responseData = await response.json();
-  //     const checkoutTickets = responseData.data;
-  //     console.log(checkoutTickets);
-
-  //     //create stripe product to push into stripe
-  //     const products = [];
-  //     for (const ticket of checkoutTickets) {
-  //       console.log(ticket);
-
-  //       const type = ticket.ticket_type;
-  //       const price = parseFloat(ticket.price);
-  //       const eventName = ticket.event_name;
-  //       const name = eventName + " " + type + " Ticket";
-
-  //       const product = await stripe.products.create({
-  //         name: name,
-  //       });
-  //       console.log(product);
-
-  //       const priceInCents = Math.round(price * 100);
-
-  //       const priceStripe = await stripe.prices.create({
-  //         product: product.id,
-  //         unit_amount: priceInCents,
-  //         currency: "sgd",
-  //       });
-  //       products.push({ product, priceStripe }); //push the product(ticket) to stripe
-  //     }
-
-  //     const lineItems = products.map((item) => ({
-  //       price: item.priceStripe.id,
-  //       quantity: 1,
-  //       tax_rates: [taxRate.id],
-  //     }));
-  //     console.log(lineItems);
-
-  //     const sellerID = checkoutTickets.map(
-  //       (ticket: any) => ticket.seller_stripe_id
-  //     );
-  //     console.log(sellerID[0]);
-
-  //     //create session to connect to stripe
-  //     const session = await stripe.checkout.sessions.create({
-  //       mode: "payment",
-  //       line_items: lineItems,
-  //       payment_intent_data: {
-  //         application_fee_amount: 300,
-  //         //transfer data is only for user to user
-  //         transfer_data: {
-  //           destination: sellerID[0],
-  //         },
-  //       },
-  //       success_url: "http://localhost:3000/payment",
-  //       cancel_url: "http://localhost:3000/payment",
-  //     });
-
-  //     console.log(session.url);
-
-  //     if (!session.url) {
-  //       return alert("not working");
-  //     }
-
-  //     window.location.href = session.url;
-  //   } catch (error) {
-  //     alert("Error! Please try again");
-  //     return console.error(error);
-  //   }
-  // };
-
   const createCheckoutSessionC2C = async () => {
     try {
       const response = await fetch("/resaleData.json");//this replace with the data sent by orchestrator
@@ -168,7 +82,7 @@ const Payment: React.FC = () => {
       const responseData = await responseBackend.json();
       console.log(responseData);
 
-      // window.location.href = responseData.sessionUrl;
+      window.location.href = responseData.sessionUrl;
     } catch (error) {
       alert("Error! Please try again");
       console.error(error);

@@ -133,10 +133,13 @@ const webhook = async (req, res) => {
 
   // Get the latest payment_log_id from the PaymentInfo table
   const connection = await getConnection();
-  const [latestPaymentIdRows] = await connection.query("SELECT MAX(payment_log_id) AS maxPaymentLogId FROM paymentinfo");
+  const [latestPaymentIdRows] = await connection.query(
+    "SELECT MAX(payment_log_id) AS maxPaymentLogId FROM paymentinfo"
+  );
   const latestPaymentLogId = latestPaymentIdRows[0].maxPaymentLogId;
-  console.log("latest id: "+latestPaymentLogId);
-  const updateQuery = "UPDATE paymentinfo SET status = ? WHERE payment_log_id = ?";
+  console.log("latest id: " + latestPaymentLogId);
+  const updateQuery =
+    "UPDATE paymentinfo SET status = ? WHERE payment_log_id = ?";
   await connection.execute(updateQuery, [status, latestPaymentLogId]);
 
   // Return a response to acknowledge receipt of the event
@@ -208,11 +211,6 @@ const processStripePaymentB2C = async (req, res) => {
 
     //insert to mysql
     const connection = await getConnection();
-    const [rows] = await connection.query(
-      "SELECT * FROM ticketblaster.paymentinfo"
-    );
-    console.log("SUCCESS: ", rows);
-
     const query =
       "INSERT INTO ticketblaster.paymentinfo (buyer_account_id, amount, purchase_type) VALUES (?, ?, ?)";
     const buyerAccountId = buyerID[0];
@@ -238,10 +236,6 @@ const processStripePaymentB2C = async (req, res) => {
     return res.json(responseData);
   } catch (error) {
     console.error(error);
-    // // Refund process for errors
-    // const refund = await stripe.refunds.create({
-    //   payment_intent: paymentIntent.id, // Make sure paymentIntent is defined
-    // });
     res.status(500).json({ status: "error", message: "Internal server error" });
   }
 };
@@ -295,10 +289,22 @@ const processStripePaymentC2C = async (req, res) => {
     console.log("lineitems");
     console.log(lineItems);
 
+    const sellerStripe = checkoutTickets.map((ticket) => ticket.seller_stripe_id);
+    console.log(sellerStripe[0]);
+
+    const buyerID = checkoutTickets.map((ticket) => ticket.account_id);
+    console.log("buyer acc id " + buyerID[0]);
+
     //create session to connect to stripe
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: lineItems,
+      payment_intent_data: {
+        application_fee_amount: 300,
+        transfer_data: {
+          destination: sellerStripe[0],
+        },
+      },
       success_url: "http://localhost:3000/payment",
       cancel_url: "http://localhost:3000/payment",
     });
@@ -306,29 +312,21 @@ const processStripePaymentC2C = async (req, res) => {
     console.log(session.url);
     console.log(session.id);
 
-    const buyerID = checkoutTickets.map((ticket) => ticket.account_id);
-    console.log("buyer acc id " + buyerID[0]);
-
     //insert to mysql
     const connection = await getConnection();
-    const [rows] = await connection.query(
-      "SELECT * FROM ticketblaster.paymentinfo"
-    );
-    console.log("SUCCESS: ", rows);
-
     const query =
-      "INSERT INTO ticketblaster.paymentinfo (buyer_account_id, amount, purchase_type, `status`) VALUES (?, ?, ?, ?)";
+      "INSERT INTO ticketblaster.paymentinfo (buyer_account_id, seller_stripe_id, amount, purchase_type) VALUES (?, ?, ?, ?)";
     const buyerAccountId = buyerID[0];
+    const sellerStripeId = sellerStripe[0];
     const amount = totalAmt / 100.0;
     const purchaseType = "B2C";
 
     // Execute the query
-    // await connection.execute(query, [buyerAccountId, amount, purchaseType]);
     const [insertResult, insertFields] = await connection.execute(query, [
       buyerAccountId,
+      sellerStripeId,
       amount,
       purchaseType,
-      NULL,
     ]);
     console.log("Insert Result:", insertResult);
     console.log("Insert Fields:", insertFields);

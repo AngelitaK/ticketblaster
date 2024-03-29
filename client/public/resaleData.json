@@ -3,7 +3,7 @@
         {
             "ticket_id": 18,
             "account_id": 1,
-            "seller_account_id": 16,
+            "seller_account_id": 1,
             "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
             "ticket_type": "Regular",
             "event_name": "Kirten Jenner First Show", 
@@ -13,7 +13,7 @@
         {
             "ticket_id": 72,
             "account_id": 1,
-            "seller_account_id": 16,
+            "seller_account_id": 1,
             "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
             "ticket_type": "Category 7",
             "event_name": "Babymetal Live", 
