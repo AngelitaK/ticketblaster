@@ -17,13 +17,13 @@ VALUES
     ('', 'Olivia Martinez', 'olivia@example.com', 'https://example.com/olivia.jpg'),
     ('', 'James Taylor', 'james@example.com', 'https://example.com/james.jpg');
     
-INSERT INTO PaymentInfo (buyer_account_id, seller_stripe_id, amount, `purchase_type`)
+INSERT INTO paymentinfo (buyer_account_id, seller_stripe_id, amount, `purchase_type`, `status`)
 VALUES
-    (1, "acct_1OwhYzE48fSaRjF6", 280.00, "C2C"),
-    (2, "acct_1OwhYzE48fSaRjF6", 50.00, "C2C"),
-    (3, "acct_1OyAD9E9O8UMGA0s", 100, "C2C" ),
-	(4, "", 120.00, "B2C"),
-	(5, "", 85.75, "B2C");
+    (1, "acct_1OwhYzE48fSaRjF6", 280.00, "C2C", "Succeeded"),
+    (2, "acct_1OwhYzE48fSaRjF6", 50.00, "C2C", "Succeeded"),
+    (3, "acct_1OyAD9E9O8UMGA0s", 100, "C2C", "Succeeded"),
+	(4, "", 120.00, "B2C", "Succeeded"),
+	(5, "", 85.75, "B2C", "Succeeded");
 --     (6, 106, 55.50),
 --     (7, 107, 90.25),
 --     (8, 108, 70.00),

@@ -11,9 +11,9 @@
         {
             "ticket_id": 2,
             "account_id": 1,
-            "ticket_type": "Category 9",
-            "event_name": "Floptropica National Day's Concert",
-            "price": 80.00,
+            "ticket_type": "Regular",
+            "event_name": "Cupcakke Live",
+            "price": 69.00,
             "event_id": 1
         }
     ]

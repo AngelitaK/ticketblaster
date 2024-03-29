@@ -5,9 +5,9 @@
             "account_id": 1,
             "seller_account_id": 16,
             "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
-            "ticket_type": "VIP",
-            "event_name": "JiaFei Live On Earth", 
-            "price": 380.00,
+            "ticket_type": "Regular",
+            "event_name": "Kirten Jenner First Show", 
+            "price": 40.00,
             "event_id": 1
         },
         {
@@ -16,18 +16,8 @@
             "seller_account_id": 16,
             "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
             "ticket_type": "Category 7",
-            "event_name": "Taylor Sheesh Intimacy Tour", 
-            "price": 50.00,
-            "event_id": 1
-        },
-        {
-            "ticket_id": 69,
-            "account_id": 1,
-            "seller_account_id": 16,
-            "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
-            "ticket_type": "Category 9",
-            "event_name": "Kuntiana 1st Live", 
-            "price": 40.00,
+            "event_name": "Babymetal Live", 
+            "price": 88.00,
             "event_id": 1
         }
     ]
