@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { EventData } from "~types/data";
- 
+
 export const generateEventData = (size: number) => {
     const eventData: EventData[] = [];
 

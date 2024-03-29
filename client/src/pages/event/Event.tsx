@@ -8,7 +8,8 @@ import {
     Container,
     Stack,
   } from "@chakra-ui/react";
-import { Searchbar, Pagination, PaginationProps } from "@opengovsg/design-system-react";
+// import { Searchbar, Pagination, PaginationProps } from "@opengovsg/design-system-react";
+import { Searchbar } from "@opengovsg/design-system-react";
 
 import { EventData } from "~types/data";
 import { generateEventData } from "~shared/util/MockEventData";
@@ -16,9 +17,10 @@ import Card from "~components/card/Card";
 
 const Event = () => {
   const [events, setEvents] = useState<EventData[]>([]);
-  const [eventName, setEventName] = useState<string>("");
+  // const [eventName, setEventName] = useState<string>("");
+    const [_, setEventName] = useState<string>("");
 
-  useEffect(() => {
+    useEffect(() => {
         // This is where the API call would go
     const eventData = generateEventData(100);
     setEvents(eventData);
@@ -48,7 +50,7 @@ const Event = () => {
           </Heading>
           <Flex>
             <Box>
-              <Searchbar 
+              <Searchbar
                 isExpanded={true}
                 collapseOnClear={false}
                 placeholder="Search events"
@@ -68,12 +70,12 @@ const Event = () => {
               >
                 {events.map((event) => (
                 <Box key={event.event_id} height="100%">
-                  <Card                  
+                  <Card
                     id={event.event_id}
                     title={event.event_name}
                     description={event.event_details}
                     location={event.event_location}
-                    datetime={event.event_datetime} 
+                    datetime={event.event_datetime}
                   />
                 </Box>
                 ))}

@@ -11,6 +11,9 @@ services:
       MYSQL_PASS: ${MYSQL_PASS}
       MYSQL_SERVER: ${MYSQL_SERVER}
       MYSQL_DB: ${MYSQL_DB}
+    depends_on:
+      events-database:
+        condition: service_healthy
 
   events-database:
     build: ./database
@@ -22,6 +25,12 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASS: ${MYSQL_PASS}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 30s
 
 volumes:
   events-data:

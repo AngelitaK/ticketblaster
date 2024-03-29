@@ -1,42 +1,5 @@
-2024-03-18 13:41:12,397 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+2024-03-20 08:52:54,714 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on all addresses (0.0.0.0)
  * Running on http://127.0.0.1:5000
- * Running on http://192.168.80.3:5000
-2024-03-18 13:41:12,398 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
-2024-03-18 13:41:32,523 - mysql.connector - DEBUG - Building SSL context
-2024-03-18 13:41:32,546 - mysql.connector - DEBUG - Switching to SSL
-2024-03-18 13:41:32,550 - mysql.connector - DEBUG - SSL has been enabled
-2024-03-18 13:41:32,551 - mysql.connector - DEBUG - Starting authorization phase
-2024-03-18 13:41:32,551 - mysql.connector - DEBUG - The provided initial strategy is caching_sha2_password
-2024-03-18 13:41:32,551 - mysql.connector - INFO - package: mysql.connector.plugins
-2024-03-18 13:41:32,552 - mysql.connector - INFO - plugin_name: caching_sha2_password
-2024-03-18 13:41:32,552 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
-2024-03-18 13:41:32,553 - mysql.connector - DEBUG - Exchanging further packets
-2024-03-18 13:41:32,554 - mysql.connector - DEBUG - caching_sha2_password completed succesfully
-2024-03-18 13:41:32,567 - root - DEBUG - Result: None
-2024-03-18 13:41:32,569 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:41:32] "PATCH /api/v1/resale/update_payment_status HTTP/1.1" 200 -
-2024-03-18 13:41:35,172 - root - DEBUG - Result: None
-2024-03-18 13:41:35,173 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:41:35] "PATCH /api/v1/resale/update_resale_status HTTP/1.1" 200 -
-2024-03-18 13:41:37,386 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:41:37] "[33mGET /api/v1/resale/get_listing/1 HTTP/1.1[0m" 404 -
-2024-03-18 13:41:39,974 - root - INFO - mysql+mysqlconnector://resale_user:resale_user@resale-database:3306/resale
-2024-03-18 13:41:39,976 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:41:39] "[33mGET /api/v1/resale/get_listings/2 HTTP/1.1[0m" 404 -
-2024-03-18 13:41:46,615 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:41:46] "[35m[1mPOST /api/v1/resale/list_tickets HTTP/1.1[0m" 201 -
-2024-03-18 13:42:08,693 - root - DEBUG - Result: <Listing 1>
-2024-03-18 13:42:08,715 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:08] "PATCH /api/v1/resale/update_payment_status HTTP/1.1" 200 -
-2024-03-18 13:42:13,367 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:13] "GET /api/v1/resale/get_listing/1 HTTP/1.1" 200 -
-2024-03-18 13:42:18,073 - root - INFO - mysql+mysqlconnector://resale_user:resale_user@resale-database:3306/resale
-2024-03-18 13:42:18,076 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:18] "[33mGET /api/v1/resale/get_listings/2 HTTP/1.1[0m" 404 -
-2024-03-18 13:42:22,250 - root - INFO - mysql+mysqlconnector://resale_user:resale_user@resale-database:3306/resale
-2024-03-18 13:42:22,253 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:22] "GET /api/v1/resale/get_listings/1 HTTP/1.1" 200 -
-2024-03-18 13:42:29,372 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:29] "[35m[1mPOST /api/v1/resale/list_tickets HTTP/1.1[0m" 201 -
-2024-03-18 13:42:33,068 - root - INFO - mysql+mysqlconnector://resale_user:resale_user@resale-database:3306/resale
-2024-03-18 13:42:33,071 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:33] "GET /api/v1/resale/get_listings/1 HTTP/1.1" 200 -
-2024-03-18 13:42:36,473 - root - INFO - mysql+mysqlconnector://resale_user:resale_user@resale-database:3306/resale
-2024-03-18 13:42:36,476 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:36] "GET /api/v1/resale/get_listings/2 HTTP/1.1" 200 -
-2024-03-18 13:42:46,646 - root - DEBUG - Result: <Listing 1>
-2024-03-18 13:42:46,664 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:46] "PATCH /api/v1/resale/update_resale_status HTTP/1.1" 200 -
-2024-03-18 13:42:48,612 - root - DEBUG - Result: <Listing 1>
-2024-03-18 13:42:48,614 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:48] "PATCH /api/v1/resale/update_resale_status HTTP/1.1" 200 -
-2024-03-18 13:42:49,164 - root - DEBUG - Result: <Listing 1>
-2024-03-18 13:42:49,166 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:49] "PATCH /api/v1/resale/update_resale_status HTTP/1.1" 200 -
-2024-03-18 13:42:52,038 - werkzeug - INFO - 192.168.80.1 - - [18/Mar/2024 13:42:52] "GET /api/v1/resale/get_listing/1 HTTP/1.1" 200 -
+ * Running on http://192.168.128.3:5000
+2024-03-20 08:52:54,715 - werkzeug - INFO - [33mPress CTRL+C to quit[0m

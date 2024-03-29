@@ -7,6 +7,7 @@
   <component name="FrameworkDetectionExcludesConfiguration">
     <file type="web" url="file://$PROJECT_DIR$/api-gateway" />
     <file type="web" url="file://$PROJECT_DIR$/authentication-service" />
+    <file type="web" url="file://$PROJECT_DIR$/servicediscovery" />
   </component>
   <component name="MavenProjectsManager">
     <option name="originalFiles">
