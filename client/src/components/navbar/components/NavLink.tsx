@@ -9,6 +9,7 @@ interface Props {
 export const Links = [
   { name: "Home", href: "/home"},
   { name: "Events", href: "/events"},
+  { name: "Resale", href: "/resale"},
 ];
 
 export const NavItem = ({ children, href }: Props) => {
