@@ -161,8 +161,8 @@ const Payment: React.FC = () => {
             destination: sellerID[0],
           },
         },
-        success_url: "http://localhost:5173/payment",
-        cancel_url: "http://localhost:5173/payment",
+        success_url: "http://localhost:3000/payment",
+        cancel_url: "http://localhost:3000/payment",
       });
 
       console.log(session.url);

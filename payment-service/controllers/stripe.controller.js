@@ -1,34 +1,21 @@
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
-const connection = require("../server"); // Import MySQL connection
-const mysql = require('mysql2');
-
-const pool = mysql.createPool({
-  host: process.env.MYSQL_HOST,
-  user: process.env.MYSQL_USER,
-  password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE,
-  waitForConnections: true,
-  queueLimit: 0
-});
+const { getConnection } = require("../db");
 
 // Function to fetch data from the ticketblaster table
 const getPaymentInfo = async (req, res) => {
-  const getConnection = () => {
-    return pool.promise();
-  };
-
   try {
     // Get a connection from the pool
     const connection = await getConnection();
+
     // Execute the query
     const [rows, fields] = await connection.query("SELECT * FROM PaymentInfo");
     console.log("SUCCESS: ", rows);
-    // Release the connection back to the pool
+
     // Send the fetched data as response
     res.status(200).json({ data: rows });
   } catch (error) {
     console.error("Error fetching payment data: " + error.stack);
-    res.status(500).json({ error: "Error fetching payment data" });
+    return res.status(500).json({ error: "Error fetching payment data" });
   }
 };
 
