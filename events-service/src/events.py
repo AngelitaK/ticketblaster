@@ -1,12 +1,21 @@
 import os
+import logging
 
-from flask import Flask, request, jsonify
+from waitress import serve
+
+from flask import Flask, request, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from datetime import datetime
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from mysql.connector.locales.eng import client_error
 
 app = Flask(__name__)
 CORS(app)
+
+logging.basicConfig(
+    level=logging.DEBUG, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 
 username = os.environ.get("MYSQL_USER")
 password = os.environ.get("MYSQL_PASS")
@@ -17,6 +26,10 @@ app.config[
     "SQLALCHEMY_DATABASE_URI"
 ] = f"mysql+mysqlconnector://{username}:{password}@{server}/{db_name}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+app.wsgi_app = DispatcherMiddleware(
+    Response("Not Found", status=404), {"/api/v1": app.wsgi_app}
+)
 
 db = SQLAlchemy(app)
 
@@ -155,4 +168,4 @@ def create_event():
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    serve(app, host="0.0.0.0", port=5000)

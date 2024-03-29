@@ -1,22 +1,24 @@
-# Use an official Node.js runtime as a parent image
-FROM node:lts-alpine3.19
-
-# Set the working directory in the container to /app
+# Stage 1: Build the application
+FROM node:latest AS builder
 WORKDIR /app
 
-# Copying required files in the project
-COPY public public
-COPY src src
-COPY package.json .
-COPY index.html .
-COPY tsconfig.json .
-COPY tsconfig.node.json .
-COPY tsconfig.paths.json .
-COPY vite.config.ts .
+# Copy package.json and package-lock.json (if available)
+COPY package*.json ./
 
-# Installing dependencies
-RUN apk add curl
-RUN npm install
+# Install dependencies
+RUN npm ci
 
-# Starting the application
-ENTRYPOINT ["sh", "-c", "npm run dev"]
+# Copy the rest of the application code
+COPY . .
+
+# Build the application, output goes to dev-dist
+RUN npm run build
+
+# Stage 2: Setup the production environment with Nginx
+FROM nginx:stable-alpine3.17-slim
+
+# Copy the built files from the builder stage to Nginx's serve directory
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+CMD ["nginx","-g","daemon off;"]

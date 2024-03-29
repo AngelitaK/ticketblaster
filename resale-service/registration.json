@@ -1,0 +1,11 @@
+{
+  "ID": "resale-hostname",
+  "Name": "resale-service",
+  "Address": "host-ip",
+  "Port": 5000,
+  "Check": {
+    "http": "http://host-ip:5000/api/v1/resale/healthcheck",
+    "interval": "10s",
+    "DeregisterCriticalServiceAfter": "1m"
+  }
+}

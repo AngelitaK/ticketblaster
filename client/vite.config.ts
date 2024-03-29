@@ -12,7 +12,7 @@ export default defineConfig({
       usePolling: true,
     },
     host: true,
-    port: 5173,
+    port: 3000,  // Initially 5173
     strictPort: true,
   },
   build: {

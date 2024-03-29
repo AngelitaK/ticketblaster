@@ -1,7 +1,6 @@
+import os
 import enum
 import json
-import os
-import sys
 import logging
 
 from waitress import serve
@@ -9,20 +8,13 @@ from waitress import serve
 from flask import Flask, request, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
-from werkzeug.serving import run_simple
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 
-if getattr(sys, "frozen", False):
-    template_folder = os.path.join(sys._MEIPASS, "templates")
-    static_folder = os.path.join(sys._MEIPASS, "static")
-    app = Flask(__name__, template_folder=template_folder, static_folder=static_folder)
-else:
-    app = Flask(__name__)
-
+app = Flask(__name__)
 CORS(app)
 
 logging.basicConfig(
-    level=logging.DEBUG, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 
 username = os.environ.get("MYSQL_USER")
@@ -75,7 +67,7 @@ class Listing(db.Model):
         resale_status,
         payment_status,
         seller_id,
-        buyer_id,
+        buyer_id=None,
     ):
         self.event_id = event_id
         self.listing_amount = listing_amount
@@ -101,14 +93,14 @@ class Listing(db.Model):
 # Healthcheck
 @app.route("/healthcheck", methods=["GET"])
 def healthcheck():
-    logging.info("Healthcheck endpoint reached.")
+    app.logger.info("Healthcheck endpoint reached.")
     return jsonify({"code": 200, "message": "Resale service is running!"})
 
 
 # List tickets for resale
 @app.route("/list_tickets", methods=["POST"])
 def create_listing():
-    logging.info("Create listing endpoint reached.")
+    app.logger.info("Create listing endpoint reached.")
     data = request.get_json()
 
     listing = Listing(**data)
@@ -129,7 +121,7 @@ def create_listing():
 
 @app.route("/get_listing/<int:listing_id>", methods=["GET"])
 def get_listing(listing_id):
-    logging.info("Get listing endpoint reached.")
+    app.logger.info("Get listing endpoint reached.")
     listing = Listing.query.get(listing_id)
     # listing = db.get_or_404(Listing, listing_id)  TODO: Try except HttpException
 
@@ -141,7 +133,7 @@ def get_listing(listing_id):
 # Get all listings (All filter by event)
 @app.route("/get_listings/<int:event_id>", methods=["GET"])
 def get_listing_by_event(event_id):
-    logging.info("Get listing by event endpoint reached.")
+    app.logger.info("Get listing by event endpoint reached.")
     listings = Listing.query.filter(Listing.event_id == event_id).all()
 
     if len(listings):
@@ -156,16 +148,19 @@ def get_listing_by_event(event_id):
 
 @app.route("/update_resale_status", methods=["PATCH"])
 def update_resale_status():
-    logging.info("Update resale status endpoint reached.")
+    app.logger.info("Update resale status endpoint reached.")
     try:
+        app.logger.debug("0")
+        app.logger.debug(request)
         data = request.get_json()
+        app.logger.debug(data)
         listing_id = data["listing_id"]
         resale_status = data["resale_status"]
-
+        app.logger.debug("DEBUG: 1")
         listing = Listing.query.filter_by(listing_id=listing_id).first()
-        logging.debug(f"Result: {listing}")
 
-        if listing == None:
+        app.logger.debug("DEBUG: 2")
+        if listing is None:
             return jsonify(
                 {
                     "code": 404,
@@ -173,8 +168,10 @@ def update_resale_status():
                 }
             )
 
+        app.logger.debug("DEBUG: 3")
         listing.resale_status = ResaleStatus(resale_status).name
         db.session.commit()
+        app.logger.debug("DEBUG: 4")
     except:
         return (
             jsonify(
@@ -191,17 +188,19 @@ def update_resale_status():
 
 @app.route("/update_payment_status", methods=["PATCH"])
 def update_payment_status():
-    logging.info("Update payment status endpoint reached.")
+    app.logger.info("Update payment status endpoint reached.")
     try:
         data = request.get_json()
         listing_id = data["listing_id"]
         payment_status = data["payment_status"]
-        buyer_id = data["buyer_id"]
+        if "buyer_id" in data:
+            buyer_id = data["buyer_id"]
+        else:
+            buyer_id = None
 
         listing = Listing.query.filter_by(listing_id=listing_id).first()
-        logging.debug(f"Result: {listing}")
 
-        if listing == None:
+        if listing is None:
             return jsonify(
                 {
                     "code": 404,
