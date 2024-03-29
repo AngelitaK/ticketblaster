@@ -1,7 +1,7 @@
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const { getConnection } = require("../db");
 
-// Function to fetch data from the ticketblaster table
+// Function to fetch data from the ticketblaster schema from MySQL
 const getPaymentInfo = async (req, res) => {
   try {
     // Get a connection from the pool
@@ -19,7 +19,7 @@ const getPaymentInfo = async (req, res) => {
   }
 };
 
-// Function to create a Stripe Connect Express account
+// Function to create a Stripe Connect Express account for user to receive money [FOR C2C ONLY]
 const createStripeAccount = async () => {
   try {
     console.log("test working");
@@ -58,7 +58,7 @@ const stripeSignUp = async (req, res) => {
   }
 };
 
-//To check for payment intent success ONLY
+//To check for payment intent success, cancelled and failed
 const webhook = async (req, res) => {
   console.log("webhook called");
 
@@ -113,7 +113,7 @@ const webhook = async (req, res) => {
 
 module.exports = {
   // processStripePaymentC2C,
-  // processStripePaymentB2C,
+  processStripePaymentB2C,
   getPaymentInfo,
   stripeSignUp,
   webhook,

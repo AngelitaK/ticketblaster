@@ -7,7 +7,7 @@ DROP TABLE IF EXISTS user_roles;
 
 CREATE TABLE IF NOT EXISTS `users` (
     `id` INT NOT NULL AUTO_INCREMENT,
-    `provider_id` VARCHAR(255) NOT NULL,
+    `provider_id` VARCHAR(255),
     `name` VARCHAR(255) NOT NULL,
     `email` VARCHAR(100) NOT NULL,
     `image_url` VARCHAR(255) NOT NULL,

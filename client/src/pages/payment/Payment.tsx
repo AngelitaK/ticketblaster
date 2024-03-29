@@ -10,8 +10,6 @@ console.log(stripePublicKey);
 console.log(import.meta.env);
 
 //delete once the env works
-const publicKey =
-  "pk_test_51Orlj9CtR7b5DW8lk1k7WqaVXKVXVkkvBV7GATX9s56JSFeZiHMVCSUfzDZtdTkIEOpMYA6Nnn2hfY8KwbjsdRvv00IwPXR1So";
 const secretKey =
   "sk_test_51Orlj9CtR7b5DW8lR1JllVkBRGk1pLoD1kYDQBFEBicGu709vUzlwCNaFapbmX1yicnCBCnymB9vSB2xjuGNDuX2000FiPhEwa";
 
@@ -36,6 +34,7 @@ const Payment: React.FC = () => {
     return;
   }
   // console.log(stripe);
+  
 
   //For new tickets
   const createCheckoutSessionB2C = async () => {
@@ -86,11 +85,11 @@ const Payment: React.FC = () => {
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: lineItems,
-        success_url: "http://localhost:5173/payment",
-        cancel_url: "http://localhost:5173/payment",
+        success_url: "http://localhost:3000/payment",
+        cancel_url: "http://localhost:3000/payment",
       });
 
-      console.log(session.url);
+      // console.log(session.url);
 
       if (!session.url) {
         return alert("not working");
@@ -99,7 +98,7 @@ const Payment: React.FC = () => {
       window.location.href = session.url;
     } catch (error) {
       alert("Error! Please try again");
-      console.error(error);
+      return console.error(error);
     }
   };
 
@@ -165,7 +164,7 @@ const Payment: React.FC = () => {
         cancel_url: "http://localhost:3000/payment",
       });
 
-      console.log(session.url);
+      // console.log(session.url);
 
       if (!session.url) {
         return alert("not working");
@@ -174,7 +173,7 @@ const Payment: React.FC = () => {
       window.location.href = session.url;
     } catch (error) {
       alert("Error! Please try again");
-      console.error(error);
+      return console.error(error);
     }
   };
 
@@ -199,7 +198,7 @@ const Payment: React.FC = () => {
 
       {/* customer to customer */}
       <Button onClick={createCheckoutSessionC2C} colorScheme="blue" mb={4}>
-        Checkout Customer to Customer
+        Checkout Resale Tickets
       </Button>
     </Box>
   );
