@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS ticketblaster;
 USE ticketblaster;
 
 -- Create the PaymentInfo table
-CREATE TABLE IF NOT EXISTS `PaymentInfo` (
+CREATE TABLE IF NOT EXISTS `paymentinfo` (
     `payment_log_id` INT NOT NULL AUTO_INCREMENT,
     `buyer_account_id` INT NOT NULL,
     `seller_stripe_id` VARCHAR(255),
