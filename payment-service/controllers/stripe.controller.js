@@ -43,7 +43,9 @@ const getStripeAccounts = async (req, res) => {
     const connection = await getConnection();
 
     // Execute the query
-    const [rows, fields] = await connection.query("SELECT * FROM stripe_account");
+    const [rows, fields] = await connection.query(
+      "SELECT * FROM stripe_account"
+    );
     console.log("SUCCESS: ", rows);
 
     // Send the fetched data as response
@@ -55,9 +57,10 @@ const getStripeAccounts = async (req, res) => {
 };
 
 // Function to create a Stripe Connect Express account for user to receive money [FOR C2C ONLY]
-const createStripeAccount = async () => {
+const createStripeAccount = async (data) => {
   try {
-    console.log("test working");
+    console.log("Data received from frontend: ", data);
+    console.log("User ID: ", data.user_id);
     const account = await stripe.accounts.create({
       type: "express",
     });
@@ -65,15 +68,23 @@ const createStripeAccount = async () => {
     // Create an account link for onboarding
     const accountLink = await stripe.accountLinks.create({
       account: account.id,
-      refresh_url: "http://localhost:5173/payment",
-      return_url: "http://localhost:5173/payment",
+      refresh_url: "http://localhost:3000/payment",
+      return_url: "http://localhost:3000/payment",
       type: "account_onboarding",
     });
 
     console.log("Account Link URL: ", accountLink.url);
     console.log(account.id);
 
+    //insert into stripe_account
+    const connection = await getConnection();
+    const query = "INSERT INTO stripe_account (user_id, stripe_id) VALUES (?, ?)";
+    const [insertResult, insertFields] = await connection.execute(query, [data.user_id, account.id]);
+    console.log("Insert Result:", insertResult);
+    console.log("Insert Fields:", insertFields);
+
     return { url: accountLink.url, id: account.id };
+    // return { url: accountLink.url };
   } catch (error) {
     console.error("Error creating Stripe Connect Express account:", error);
     throw error;
@@ -83,9 +94,9 @@ const createStripeAccount = async () => {
 // Example usage: Call this function when a user signs up or when they choose to connect their Stripe account
 const stripeSignUp = async (req, res) => {
   try {
-    console.log("test signup");
-
-    const { url, id } = await createStripeAccount();
+    const { data } = req.body;
+    console.log(data);
+    const { url, id } = await createStripeAccount(data);
     res.status(200).json({ url: url, id: id });
   } catch (error) {
     console.error("Error during signup: ");
@@ -227,7 +238,8 @@ const processStripePaymentB2C = async (req, res) => {
 
     //insert to mysql
     const connection = await getConnection();
-    const query = "INSERT INTO ticketblaster.paymentinfo (booking_id, buyer_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?)";
+    const query =
+      "INSERT INTO ticketblaster.paymentinfo (booking_id, buyer_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?)";
     const booking_id = bookingID[0];
     const buyer_id = buyerID[0];
     const amount = totalAmt / 100.0;
@@ -235,7 +247,13 @@ const processStripePaymentB2C = async (req, res) => {
     const status = "PENDING";
 
     // Execute the query
-    const [insertResult, insertFields] = await connection.execute(query, [booking_id, buyer_id, amount, type, status]);
+    const [insertResult, insertFields] = await connection.execute(query, [
+      booking_id,
+      buyer_id,
+      amount,
+      type,
+      status,
+    ]);
     console.log("Insert Result:", insertResult);
     console.log("Insert Fields:", insertFields);
 
@@ -262,31 +280,24 @@ const processStripePaymentC2C = async (req, res) => {
     //create stripe product to push into stripe
     const products = [];
 
-    // for (const ticket of checkoutTickets) {
-    //   console.log("single ticket ");
-    //   console.log(ticket);
+    const price = parseFloat(checkoutTicket.payment_amount);
+    const eventName = checkoutTicket.event_name + " Ticket";
 
-      const price = parseFloat(checkoutTicket.payment_amount);
-      const eventName = checkoutTicket.event_name + " Ticket";
+    const product = await stripe.products.create({
+      name: eventName,
+    });
 
-      const product = await stripe.products.create({
-        name: eventName,
-      });
+    console.log("product ");
+    console.log(product);
 
-      console.log("product ");
-      console.log(product);
+    const priceInCents = Math.round(price * 100);
 
-      const priceInCents = Math.round(price * 100);
-
-      const priceStripe = await stripe.prices.create({
-        product: product.id,
-        unit_amount: priceInCents,
-        currency: "sgd",
-      });
-      products.push({ product, priceStripe }); //push the product(ticket) to stripe
-    // }
-
-    // console.log("totalamt: " + totalAmt);
+    const priceStripe = await stripe.prices.create({
+      product: product.id,
+      unit_amount: priceInCents,
+      currency: "sgd",
+    });
+    products.push({ product, priceStripe }); //push the product(ticket) to stripe
 
     const taxRate = await createStripeTaxRate();
     console.log("Tax Rate ID:", taxRate.id);
@@ -307,11 +318,16 @@ const processStripePaymentC2C = async (req, res) => {
 
     //get seller stripe account id from stripe_account table
     const connection = await getConnection();
-    const [sellerRow] = await connection.execute("SELECT stripe_id FROM stripe_account WHERE user_id = ?",[checkoutTicket.seller_id]);
-    
+    const [sellerRow] = await connection.execute(
+      "SELECT stripe_id FROM stripe_account WHERE user_id = ?",
+      [checkoutTicket.seller_id]
+    );
+
     // Seller's stripe_id not found
     if (!sellerRow || !sellerRow[0]) {
-      return res.status(404).json({ status: "error", message: "Seller not found" });
+      return res
+        .status(404)
+        .json({ status: "error", message: "Seller not found" });
     }
     const sellerStripeId = sellerRow[0].stripe_id;
     console.log(sellerStripeId);
@@ -332,7 +348,8 @@ const processStripePaymentC2C = async (req, res) => {
     console.log(session.url);
 
     //insert to mysql
-    const query = "INSERT INTO ticketblaster.paymentinfo (listing_id, buyer_id, seller_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?, ?)";
+    const query =
+      "INSERT INTO ticketblaster.paymentinfo (listing_id, buyer_id, seller_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?, ?)";
     const type = "C2C";
     const status = "PENDING";
 
@@ -343,7 +360,7 @@ const processStripePaymentC2C = async (req, res) => {
       sellerID,
       price,
       type,
-      status
+      status,
     ]);
     console.log("Insert Result:", insertResult);
     console.log("Insert Fields:", insertFields);
@@ -355,7 +372,6 @@ const processStripePaymentC2C = async (req, res) => {
       sessionId: session.id,
     };
     return res.json(responseData);
-
   } catch (error) {
     console.error(error);
     res.status(500).json({ status: "error", message: "Internal server error" });

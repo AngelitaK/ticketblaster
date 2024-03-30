@@ -23,7 +23,32 @@ const Payment: React.FC = () => {
     console.error("Stripe is not initialised.");
     return;
   }
-  // console.log(stripe);
+
+  const stripeOnboarding = async () => {
+    try {
+      const data = { user_id: 4 };
+      console.log(data);
+      
+      const response = await fetch("http://localhost:5050/api/stripe/sign-up", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({data}),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Error creating a session Stripe onboarding");
+      }
+      
+      const responseData = await response.json();
+      console.log(responseData);
+      window.location.href = responseData.url;
+    } catch (error) {
+      alert("Error! Please try again");
+      console.error(error);
+    }
+  };
 
   const createCheckoutSessionB2C = async () => {
     try {
@@ -101,6 +126,11 @@ const Payment: React.FC = () => {
         <title>Payment</title>
         <meta name="description" content="Payment" />
       </Helmet>
+
+      {/* simulate stripe on boarding */}
+      <Button onClick={stripeOnboarding} colorScheme="blue" mb={4}>
+        Stripe Onboarding
+      </Button>
 
       {/* customer to business */}
       <Button onClick={createCheckoutSessionB2C} colorScheme="blue" mb={4}>
