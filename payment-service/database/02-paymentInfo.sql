@@ -4,12 +4,15 @@ USE ticketblaster;
 
 -- Create the PaymentInfo table
 CREATE TABLE IF NOT EXISTS `paymentinfo` (
-    `payment_log_id` INT NOT NULL AUTO_INCREMENT,
-    `buyer_account_id` INT NOT NULL,
-    `seller_stripe_id` VARCHAR(255),
-    `amount` VARCHAR(255) NOT NULL,
-	`purchase_type` VARCHAR(255) NOT NULL,
-    `status` VARCHAR(255),
-    PRIMARY KEY (`payment_log_id`),
-    FOREIGN KEY (`buyer_account_id`) REFERENCES users(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+    `payment_id` INT NOT NULL AUTO_INCREMENT,
+    `listing_id` INT,
+    `booking_id` INT,
+    `buyer_id` INT NOT NULL,
+    `seller_id` INT,
+    `amount` FLOAT(7) NOT NULL,
+	`transaction_type` ENUM('B2C', 'C2C') NOT NULL,
+    `status` ENUM('PENDING', 'COMPLETED', 'FAILED'),
+    PRIMARY KEY (`payment_id`),
+    FOREIGN KEY (`buyer_id`) REFERENCES users(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (`seller_id`) REFERENCES users(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

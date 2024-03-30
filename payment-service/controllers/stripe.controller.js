@@ -91,7 +91,7 @@ const webhook = async (req, res) => {
     case "payment_intent.succeeded":
       paymentIntent = event.data.object;
       console.log("Payment Successful!");
-      status = "Succeeded";
+      status = "COMPLETED";
 
       paymentNotification = {
         type: "payment_success",
@@ -102,7 +102,7 @@ const webhook = async (req, res) => {
     case "payment_intent.payment_failed":
       paymentIntent = event.data.object;
       console.log("Payment Failed!");
-      status = "Failed";
+      status = "FAILED";
 
       paymentNotification = {
         type: "payment_failed",
@@ -113,7 +113,7 @@ const webhook = async (req, res) => {
     case "payment_intent.processing":
       paymentIntent = event.data.object;
       console.log("Payment still processing!");
-      status = "Processing";
+      status = "PENDING";
 
       paymentNotification = {
         type: "payment_processing",
@@ -128,19 +128,17 @@ const webhook = async (req, res) => {
     default:
       console.log("Unhandled event type: " + event.type);
   }
-
   console.log("stat " + status);
 
   // Get the latest payment_log_id from the PaymentInfo table
   const connection = await getConnection();
   const [latestPaymentIdRows] = await connection.query(
-    "SELECT MAX(payment_log_id) AS maxPaymentLogId FROM paymentinfo"
+    "SELECT MAX(payment_id) AS maxPaymentLogId FROM paymentinfo"
   );
-  const latestPaymentLogId = latestPaymentIdRows[0].maxPaymentLogId;
-  console.log("latest id: " + latestPaymentLogId);
-  const updateQuery =
-    "UPDATE paymentinfo SET status = ? WHERE payment_log_id = ?";
-  await connection.execute(updateQuery, [status, latestPaymentLogId]);
+  const latestPaymentId = latestPaymentIdRows[0].maxPaymentLogId;
+  console.log("latest id: " + latestPaymentId);
+  const updateQuery = "UPDATE paymentinfo SET status = ? WHERE payment_id = ?";
+  await connection.execute(updateQuery, [status, latestPaymentId]);
 
   // Return a response to acknowledge receipt of the event
   res.json({ received: true });
@@ -159,13 +157,11 @@ const processStripePaymentB2C = async (req, res) => {
       console.log("single ticket ");
       console.log(ticket);
 
-      const type = ticket.ticket_type;
-      const price = parseFloat(ticket.price);
-      const eventName = ticket.event_name;
-      const name = eventName + " " + type + " Ticket";
+      const price = parseFloat(ticket.payment_amount);
+      const eventName = ticket.event_name + " Ticket";
 
       const product = await stripe.products.create({
-        name: name,
+        name: eventName,
       });
 
       console.log("product ");
@@ -202,33 +198,32 @@ const processStripePaymentB2C = async (req, res) => {
       success_url: "http://localhost:3000/payment",
       cancel_url: "http://localhost:3000/payment",
     });
-
     console.log(session.url);
-    console.log(session.id);
 
-    const buyerID = checkoutTickets.map((ticket) => ticket.account_id);
+    //get buyer id
+    const buyerID = checkoutTickets.map((ticket) => ticket.user_id);
     console.log("buyer acc id " + buyerID[0]);
+    //get booking id
+    const bookingID = checkoutTickets.map((ticket) => ticket.booking_id);
+    console.log("booking id " + bookingID[0]);
 
     //insert to mysql
     const connection = await getConnection();
-    const query =
-      "INSERT INTO ticketblaster.paymentinfo (buyer_account_id, amount, purchase_type) VALUES (?, ?, ?)";
-    const buyerAccountId = buyerID[0];
+    const query = "INSERT INTO ticketblaster.paymentinfo (booking_id, buyer_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?)";
+    const booking_id = bookingID[0];
+    const buyer_id = buyerID[0];
     const amount = totalAmt / 100.0;
-    const purchaseType = "B2C";
+    const type = "B2C";
+    const status = "PENDING";
 
     // Execute the query
-    const [insertResult, insertFields] = await connection.execute(query, [
-      buyerAccountId,
-      amount,
-      purchaseType,
-    ]);
+    const [insertResult, insertFields] = await connection.execute(query, [booking_id, buyer_id, amount, type, status]);
     console.log("Insert Result:", insertResult);
     console.log("Insert Fields:", insertFields);
 
     const responseData = {
       status: "success",
-      message: "Payment successful",
+      message: "Transaction successful",
       sessionUrl: session.url,
       sessionId: session.id,
     };

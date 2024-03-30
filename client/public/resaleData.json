@@ -1,24 +1,20 @@
 {
     "data":[
         {
-            "ticket_id": 18,
-            "account_id": 1,
-            "seller_account_id": 1,
-            "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
-            "ticket_type": "Regular",
-            "event_name": "Kirten Jenner First Show", 
-            "price": 40.00,
-            "event_id": 1
+            "user_id": 2,
+            "listing_id": 3,
+            "seller_id": 1,
+            "event_name": "Potaxy <3",
+            "transaction_type": "C2C",
+            "payment_amount": 150.00
         },
         {
-            "ticket_id": 72,
-            "account_id": 1,
-            "seller_account_id": 1,
-            "seller_stripe_id": "acct_1OwhYzE48fSaRjF6",
-            "ticket_type": "Category 7",
-            "event_name": "Babymetal Live", 
-            "price": 88.00,
-            "event_id": 1
+            "user_id": 2,
+            "listing_id": 4,
+            "seller_id": 1,
+            "event_name": "Handsome Squidward Jazz On Land",
+            "transaction_type": "C2C",
+            "payment_amount": 380.00
         }
     ]
 }

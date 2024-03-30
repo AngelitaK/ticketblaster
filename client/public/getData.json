@@ -1,20 +1,18 @@
 {
     "data":[
         {
-            "ticket_id": 1,
-            "account_id": 1,
-            "ticket_type": "VIP",
-            "event_name": "Potaxy Live Tour", 
-            "price": 380.00,
-            "event_id": 1
+            "user_id": 3,
+            "booking_id": 1,
+            "transaction_type": "B2C",
+            "event_name": "Jiafei TWINKling Tour",
+            "payment_amount": 180.00
         },
         {
-            "ticket_id": 2,
-            "account_id": 1,
-            "ticket_type": "Regular",
-            "event_name": "Cupcakke Live",
-            "price": 69.00,
-            "event_id": 1
+            "user_id": 3,
+            "booking_id": 1,
+            "transaction_type": "B2C",
+            "event_name": "CupakKe Maufwaidopen Tour",
+            "payment_amount": 88.00
         }
     ]
 }

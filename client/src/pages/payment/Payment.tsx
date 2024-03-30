@@ -15,7 +15,6 @@ const secretKey =
   "sk_test_51Orlj9CtR7b5DW8lR1JllVkBRGk1pLoD1kYDQBFEBicGu709vUzlwCNaFapbmX1yicnCBCnymB9vSB2xjuGNDuX2000FiPhEwa";
 
 //load stripe
-// const stripePromise = loadStripe(publicKey);
 const stripe = new Stripe(secretKey, { apiVersion: "2023-10-16" });
 
 const Payment: React.FC = () => {
@@ -82,7 +81,7 @@ const Payment: React.FC = () => {
       const responseData = await responseBackend.json();
       console.log(responseData);
 
-      window.location.href = responseData.sessionUrl;
+      // window.location.href = responseData.sessionUrl;
     } catch (error) {
       alert("Error! Please try again");
       console.error(error);
