@@ -4,6 +4,7 @@ import json
 import os
 import pika
 import logging
+from dataclasses import dataclass
 from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
@@ -70,14 +71,14 @@ class Listing(db.Model):
             "listing_id": self.listing_id,
             "event_id": self.event_id,
             "listing_amount": float(self.listing_amount),
-            "ticket_numbers": json.loads(self.ticket_numbers),
-            "resale_status": ResaleStatus(self.resale_status).value,
-            "payment_status": PaymentStatus(self.payment_status).value,
+            "ticket_numbers": self.ticket_numbers,  # Assuming this is a serializable field
+            "resale_status": self.resale_status.name,  # Convert enum to string
+            "payment_status": self.payment_status.name,  # Convert enum to string
             "seller_id": self.seller_id,
             "buyer_id": self.buyer_id,
         }
 
-
+@dataclass
 class User(db.Model):
     __tablename__ = "users"
 
@@ -87,7 +88,8 @@ class User(db.Model):
     email = db.Column(db.String(100), nullable=False)
     image_url = db.Column(db.String(255), nullable=False)
 
-    def __init__(self, provider_id, name, email, image_url):
+    def __init__(self, id, provider_id, name, email, image_url):
+        self.id = id
         self.provider_id = provider_id
         self.name = name
         self.email = email
@@ -95,7 +97,8 @@ class User(db.Model):
 
     def json(self):
         return {
-            "user_id": self.user_id,
+            "id": self.id,
+            "provider_id": self.provider_id,
             "name": self.name,
             "email": self.email,
             "image_url": self.image_url,
@@ -116,9 +119,10 @@ def callback(channel, method, properties, body):
         data_section = message_data.get('data')
         if data_section:
             listing_id = data_section.get('listing_id')
+            email = data_section.get('email')
             if listing_id:
                 logging.info(f"Safely extracted listing_id: {listing_id}")
-                confirm_listing(listing_id)
+                confirm_listing(email,listing_id)
             else:
                 logging.error("The 'data' section does not contain 'listing_id'.")
         else:
@@ -189,33 +193,19 @@ def start_consumer():
 
 
 # @app.route("/notification/listing/<string:booking_id>", methods=["POST"])
-def confirm_listing(listing_id):
+def confirm_listing(email, listing_id):
     with app.app_context():
-        notification = Listing.query.get(listing_id)
-
-        if not notification:
-            print("Listing not found.")
-            # Handle the case where the listing isn't found
-            return {
-                "code": 500,
-                "data": {"resale_id": listing_id},
-                "message": "Resale ID not found.",
-            }
-
-        # Assuming you have a way to obtain the user's email
-        # For example, if `notification` has a relationship to a User model
-        user_email = User.email  # This is hypothetical; adjust based on your actual model relationships
         
         print('confirming')
 
         resp = courier_client.send_message(
             message={
                 "to": {
-                    "email": User.email,
+                    "email": email,
                 },
                 "content": {
                     "title": "Listing confirmation",
-                    "body": f"Your resale ticket with ID {Listing.listing_id} has been confirmed.",
+                    "body": f"Your resale ticket with ID {listing_id} has been confirmed.",
                 },
                 "routing": {
                     "method": "single",
@@ -223,13 +213,12 @@ def confirm_listing(listing_id):
                 },
             }
         )
-        print(resp["requestId"])
+        print("this is" + resp["requestId"])
 
         # Return a dictionary that can be used to create a JSON response
         # in the calling context (like a Flask route)
         return {
             "code": 201,
-            "data": notification.json(),
             "message": "Listing confirmed. Email notification sent.",
         }
 
@@ -301,26 +290,27 @@ def confirm_listing(listing_id):
 #         "This is Flask for " + os.path.basename(__file__) + ": manage notifications ..."
 #     )
 #     app.run(host="0.0.0.0", port=5001, debug=True)
+    
 if __name__ == "__main__":
     print("Starting Flask and RabbitMQ consumer")
     consumer_thread = Thread(target=start_consumer, daemon=True)
     consumer_thread.start()
     app.run(host="0.0.0.0", port=5001, debug=True)
 
-    test_message = json.dumps({
-        'code': 201,
-        'data': {
-            'buyer_id': 316683852,
-            'event_id': 344657436,
-            'listing_amount': 0.5,
-            'listing_id': 349574251,
-            'payment_status': 'pending',
-            'resale_status': 'listed',
-            'seller_id': 246757872,
-            'ticket_numbers': 964519380
-        }
-    })
-    # Simulate invoking callback directly with the test message
-    print("\nDirectly testing the callback function with test message:")
-    callback(None, None, None, test_message)
+    # test_message = json.dumps({
+    #     'code': 201,
+    #     'data': {
+    #         'buyer_id': 316683852,
+    #         'event_id': 344657436,
+    #         'listing_amount': 0.5,
+    #         'listing_id': 349574251,
+    #         'payment_status': 'pending',
+    #         'resale_status': 'listed',
+    #         'seller_id': 246757872,
+    #         'ticket_numbers': 964519380
+    #     }
+    # })
+    # # Simulate invoking callback directly with the test message
+    # print("\nDirectly testing the callback function with test message:")
+    # callback(None, None, None, test_message)
     

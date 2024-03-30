@@ -57,8 +57,9 @@ class Listing(db.Model):
     payment_status = db.Column(db.Enum(PaymentStatus))
     seller_id = db.Column(db.Integer, nullable=False)
     buyer_id = db.Column(db.Integer, nullable=True)
+    email = db.Column(db.String(255), nullable=False)
 
-    def __init__(self, listing_id, event_id, listing_amount, ticket_numbers, resale_status, payment_status, seller_id, buyer_id):
+    def __init__(self, listing_id, event_id, listing_amount, ticket_numbers, resale_status, payment_status, seller_id, buyer_id, email):
         self.listing_id = listing_id
         self.event_id = event_id
         self.listing_amount = listing_amount
@@ -67,6 +68,7 @@ class Listing(db.Model):
         self.payment_status = PaymentStatus(payment_status).name
         self.seller_id = seller_id
         self.buyer_id = buyer_id
+        self.email = email
 
     def json(self):
         return {
@@ -77,7 +79,8 @@ class Listing(db.Model):
             "resale_status": ResaleStatus(self.resale_status).value,
             "payment_status": PaymentStatus(self.payment_status).value,
             "seller_id": self.seller_id,
-            "buyer_id": self.buyer_id
+            "buyer_id": self.buyer_id,
+            "email": self.email
         }
 
 
