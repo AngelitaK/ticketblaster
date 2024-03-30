@@ -1,5 +1,5 @@
 {
-    "data":[
+    "data":
         {
             "user_id": 2,
             "listing_id": 3,
@@ -7,14 +7,5 @@
             "event_name": "Potaxy <3",
             "transaction_type": "C2C",
             "payment_amount": 150.00
-        },
-        {
-            "user_id": 2,
-            "listing_id": 4,
-            "seller_id": 1,
-            "event_name": "Handsome Squidward Jazz On Land",
-            "transaction_type": "C2C",
-            "payment_amount": 380.00
         }
-    ]
 }

@@ -36,6 +36,24 @@ const getPaymentInfo = async (req, res) => {
   }
 };
 
+// Function to fetch data from the ticketblaster schema from MySQL
+const getStripeAccounts = async (req, res) => {
+  try {
+    // Get a connection from the pool
+    const connection = await getConnection();
+
+    // Execute the query
+    const [rows, fields] = await connection.query("SELECT * FROM stripe_account");
+    console.log("SUCCESS: ", rows);
+
+    // Send the fetched data as response
+    res.status(200).json({ data: rows });
+  } catch (error) {
+    console.error("Error fetching payment data: " + error.stack);
+    return res.status(500).json({ error: "Error fetching payment data" });
+  }
+};
+
 // Function to create a Stripe Connect Express account for user to receive money [FOR C2C ONLY]
 const createStripeAccount = async () => {
   try {
@@ -238,30 +256,27 @@ const processStripePaymentB2C = async (req, res) => {
 const processStripePaymentC2C = async (req, res) => {
   try {
     const { data } = req.body;
-    const checkoutTickets = data.data; //checkoutTickets is the array of json data
+    const checkoutTicket = data.data; //checkoutTickets is the array of json data
+    console.log(checkoutTicket);
 
     //create stripe product to push into stripe
     const products = [];
-    var totalAmt = 0;
 
-    for (const ticket of checkoutTickets) {
-      console.log("single ticket ");
-      console.log(ticket);
+    // for (const ticket of checkoutTickets) {
+    //   console.log("single ticket ");
+    //   console.log(ticket);
 
-      const type = ticket.ticket_type;
-      const price = parseFloat(ticket.price);
-      const eventName = ticket.event_name;
-      const name = eventName + " " + type + " Ticket";
+      const price = parseFloat(checkoutTicket.payment_amount);
+      const eventName = checkoutTicket.event_name + " Ticket";
 
       const product = await stripe.products.create({
-        name: name,
+        name: eventName,
       });
 
       console.log("product ");
       console.log(product);
 
       const priceInCents = Math.round(price * 100);
-      totalAmt += priceInCents;
 
       const priceStripe = await stripe.prices.create({
         product: product.id,
@@ -269,9 +284,9 @@ const processStripePaymentC2C = async (req, res) => {
         currency: "sgd",
       });
       products.push({ product, priceStripe }); //push the product(ticket) to stripe
-    }
+    // }
 
-    console.log("totalamt: " + totalAmt);
+    // console.log("totalamt: " + totalAmt);
 
     const taxRate = await createStripeTaxRate();
     console.log("Tax Rate ID:", taxRate.id);
@@ -284,11 +299,22 @@ const processStripePaymentC2C = async (req, res) => {
     console.log("lineitems");
     console.log(lineItems);
 
-    const sellerStripe = checkoutTickets.map((ticket) => ticket.seller_stripe_id);
-    console.log(sellerStripe[0]);
+    const sellerID = checkoutTicket.seller_id;
+    console.log(sellerID);
 
-    const buyerID = checkoutTickets.map((ticket) => ticket.account_id);
-    console.log("buyer acc id " + buyerID[0]);
+    const buyerID = checkoutTicket.user_id;
+    console.log("buyer acc id " + buyerID);
+
+    //get seller stripe account id from stripe_account table
+    const connection = await getConnection();
+    const [sellerRow] = await connection.execute("SELECT stripe_id FROM stripe_account WHERE user_id = ?",[checkoutTicket.seller_id]);
+    
+    // Seller's stripe_id not found
+    if (!sellerRow || !sellerRow[0]) {
+      return res.status(404).json({ status: "error", message: "Seller not found" });
+    }
+    const sellerStripeId = sellerRow[0].stripe_id;
+    console.log(sellerStripeId);
 
     //create session to connect to stripe
     const session = await stripe.checkout.sessions.create({
@@ -297,31 +323,27 @@ const processStripePaymentC2C = async (req, res) => {
       payment_intent_data: {
         application_fee_amount: 300,
         transfer_data: {
-          destination: sellerStripe[0],
+          destination: sellerStripeId,
         },
       },
       success_url: "http://localhost:3000/payment",
       cancel_url: "http://localhost:3000/payment",
     });
-
     console.log(session.url);
-    console.log(session.id);
 
     //insert to mysql
-    const connection = await getConnection();
-    const query =
-      "INSERT INTO ticketblaster.paymentinfo (buyer_account_id, seller_stripe_id, amount, purchase_type) VALUES (?, ?, ?, ?)";
-    const buyerAccountId = buyerID[0];
-    const sellerStripeId = sellerStripe[0];
-    const amount = totalAmt / 100.0;
-    const purchaseType = "B2C";
+    const query = "INSERT INTO ticketblaster.paymentinfo (listing_id, buyer_id, seller_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?, ?)";
+    const type = "C2C";
+    const status = "PENDING";
 
     // Execute the query
     const [insertResult, insertFields] = await connection.execute(query, [
-      buyerAccountId,
-      sellerStripeId,
-      amount,
-      purchaseType,
+      checkoutTicket.listing_id,
+      buyerID,
+      sellerID,
+      price,
+      type,
+      status
     ]);
     console.log("Insert Result:", insertResult);
     console.log("Insert Fields:", insertFields);
@@ -332,8 +354,8 @@ const processStripePaymentC2C = async (req, res) => {
       sessionUrl: session.url,
       sessionId: session.id,
     };
-
     return res.json(responseData);
+
   } catch (error) {
     console.error(error);
     res.status(500).json({ status: "error", message: "Internal server error" });
@@ -341,9 +363,10 @@ const processStripePaymentC2C = async (req, res) => {
 };
 
 module.exports = {
+  getPaymentInfo,
+  getStripeAccounts,
   processStripePaymentC2C,
   processStripePaymentB2C,
-  getPaymentInfo,
   stripeSignUp,
   webhook,
 };

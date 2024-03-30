@@ -81,7 +81,7 @@ const Payment: React.FC = () => {
       const responseData = await responseBackend.json();
       console.log(responseData);
 
-      // window.location.href = responseData.sessionUrl;
+      window.location.href = responseData.sessionUrl;
     } catch (error) {
       alert("Error! Please try again");
       console.error(error);
