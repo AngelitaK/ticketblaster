@@ -17,6 +17,7 @@ const PrivateRoute = lazy(() => import("~shared/routes/PrivateRoute"));
 // Public Page
 const LandingPage = lazy(() => import("~pages/landing/Landing"));
 const LoginPage = lazy(() => import("~pages/auth/Login"));
+const CallbackPage = lazy(() => import("~pages/auth/Callback.tsx"))
 
 // Private Page
 const HomePage = lazy(() => import("~pages/home/Home"));
@@ -28,12 +29,8 @@ const App = () => {
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === "auth-storage" && !event.newValue) {
         useAuthStore.setState({
-          isAuthenticated: true,
-          user: {
-            username: "testuser",
-            role: "User",
-            email: "testuser@gmail.com"
-          },
+          isAuthenticated: false,
+          user: null,
         });
       }
     };
@@ -61,15 +58,16 @@ const App = () => {
               >
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/home" element={<HomePage />} />
-                <Route path="/events" element={<EventPage />} />
+                <Route path="/auth/callback" element={<CallbackPage /> } />
+                {/*<Route path="/home" element={<HomePage />} />*/}
+                {/*<Route path="/events" element={<EventPage />} />*/}
               </Route>
               <Route
                 element={<PrivateRoute isAuthenticated={isAuthenticated} />}
               >
                 {/* TODO: Remove the following from public routes and uncomment. */}
-                {/*<Route path="/home" element={<HomePage />} />*/}
-                {/*<Route path="/events" element={<EventPage />} />*/}
+                <Route path="/home" element={<HomePage />} />
+                <Route path="/events" element={<EventPage />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

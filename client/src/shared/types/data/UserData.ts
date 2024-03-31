@@ -1,5 +1,7 @@
 export interface UserData {
-    username: string,
+    id: number,
+    name: string,
     role: string,
-    email: string
+    email: string,
+    imageUrl: string
 }

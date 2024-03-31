@@ -9,6 +9,7 @@ const useAuthStore = create<AuthStateType>()(
       isAuthenticated: false,
       user: null,
       login: (userData) => {
+          console.debug(userData)
         set({
           user: userData,
           isAuthenticated: true,
