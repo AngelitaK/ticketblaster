@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -63,7 +64,9 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
-            .cors(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors
+                    .configurationSource(CorsConfig.corsConfigurationSource())
+            )
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -76,6 +79,8 @@ public class SecurityConfig {
                 .requestMatchers("/login/**").permitAll()  // Public endpoint for account log in. (Update to allow only users with "ANONYMOUS" role).
                 .requestMatchers("/oauth2/**").permitAll()
                 .requestMatchers("/auth/**").permitAll()
+                .requestMatchers("/api/v1/user/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/verify").permitAll()
                 .anyRequest().authenticated()  // All other requests need to be authenticated.
             ).oauth2Login(oauth2Login -> oauth2Login
                 .authorizationEndpoint(endpoint -> endpoint  // Configure options for the authorization server's authorization endpoint.
@@ -91,12 +96,10 @@ public class SecurityConfig {
                 )
                 .successHandler(oAuth2AuthenticationSuccessHandler)  // Specifies the AuthenticationSuccessHandler to be used.
                 .failureHandler(oAuth2AuthenticationFailureHandler)  // Specifies the AuthenticationFailureHandler to be used.
-            )
-            .addFilterBefore(
+            ).addFilterBefore(
                 tokenAuthenticationFilter(),
                 UsernamePasswordAuthenticationFilter.class
-            )
-            .logout(logout -> logout
+            ).logout(logout -> logout
                 .logoutUrl("/logout")
                 .addLogoutHandler(customLogoutHandler)
                 .logoutSuccessHandler(customLogoutSuccessHandler)

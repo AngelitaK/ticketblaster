@@ -8,6 +8,7 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import java.util.Optional;
 
 public interface UserService {
+    Optional<User> findById(int userId);
 
     Optional<User> findByEmail(String email);
 

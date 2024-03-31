@@ -3,6 +3,8 @@ package live.freegpa.auth.authenticationservice.handlers;
 import jakarta.servlet.http.Cookie;
 import live.freegpa.auth.authenticationservice.configs.security.SecurityConstants;
 import live.freegpa.auth.authenticationservice.utils.CookieUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
@@ -15,6 +17,7 @@ import java.util.Optional;
 
 @Component
 public class CustomLogoutHandler implements LogoutHandler {
+    private static final Logger logger = LoggerFactory.getLogger(CustomLogoutHandler.class);
 
     private String extractToken(HttpServletRequest request) {
         // TODO: Remove oauth2_auth_request cookie as well.
@@ -33,5 +36,6 @@ public class CustomLogoutHandler implements LogoutHandler {
         // Delete the OAuth2 authorization request cookie
         CookieUtils.deleteCookie(request, response, SecurityConstants.AUTH_COOKIE_NAME);
         SecurityContextHolder.clearContext();
+        logger.debug("Logged out");
     }
 }
