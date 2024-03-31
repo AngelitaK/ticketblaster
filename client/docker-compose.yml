@@ -1,8 +1,51 @@
 version: '3.8'
 
 services:
+  api-gateway:  #4
+    build: ../api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - gateway-gradle-cache:/root/.gradle
+    #      - ./src:/app/src
+
+  auth-service:
+    build: ../authentication-service
+    container_name: auth-service
+    volumes:
+      - auth-gradle-cache:/root/.gradle
+    env_file:
+      - ../authentication-service/.env.local
+    depends_on:
+      auth-service-db:
+        condition: service_healthy
+
+  auth-service-db: #1
+    build: ../authentication-service/database
+    container_name: auth-service-db
+    env_file:
+      - ../authentication-service/.env.local
+    volumes:
+      - auth-db-data:/var/lib/mysql
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "mysqladmin ping -h localhost"
+      ]
+      timeout: 10s
+      retries: 50
+
   client:
     build: .
     container_name: client
     ports:
       - "3000:3000"  # Initially 5173:5173
+
+volumes:
+  auth-db-data:
+    driver: local
+  auth-gradle-cache:
+    driver: local
+  gateway-gradle-cache:
+    driver: local
