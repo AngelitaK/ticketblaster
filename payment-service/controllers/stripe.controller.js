@@ -1,14 +1,56 @@
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const { getConnection } = require("../db");
+const axios = require("axios");
+const MockAdapter = require("axios-mock-adapter");
+const mock = new MockAdapter(axios);
 
-// Function to fetch data from the ticketblaster table
-const getPaymentInfo = async (req, res) => {
+//tax rate
+const createStripeTaxRate = async () => {
+  try {
+    const taxRate = await stripe.taxRates.create({
+      display_name: "Tax",
+      inclusive: false,
+      percentage: 1.5,
+      country: "SG",
+      description: "Tax",
+    });
+    return taxRate;
+  } catch (error) {
+    console.error("Error initializing Stripe tax rate:", error);
+    throw error;
+  }
+};
+
+const healthcheck = async (req, res) => {
+  try {
+    const connection = await getConnection();
+    await connection.execute('SELECT 1');
+
+    // Check if the query was successful
+    return res.status(200).json({
+      status: 'ok',
+      message: 'Payment service is healthy',
+      version: '1.0.0'
+    });
+  } catch (error) {
+    console.error('Health check failed:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: 'An error occurred during the health check of payment service'
+    });
+  }
+};
+
+// Function to fetch data from the ticketblaster schema from MySQL
+const getStripeAccounts = async (req, res) => {
   try {
     // Get a connection from the pool
     const connection = await getConnection();
 
     // Execute the query
-    const [rows, fields] = await connection.query("SELECT * FROM PaymentInfo");
+    const [rows, fields] = await connection.query(
+      "SELECT * FROM stripe_account"
+    );
     console.log("SUCCESS: ", rows);
 
     // Send the fetched data as response
@@ -19,10 +61,26 @@ const getPaymentInfo = async (req, res) => {
   }
 };
 
-// Function to create a Stripe Connect Express account
-const createStripeAccount = async () => {
+// Function to create a Stripe Connect Express account for user to receive money [FOR C2C ONLY]
+const createStripeAccount = async (data) => {
   try {
-    console.log("test working");
+    console.log("Data received from frontend: ", data);
+    console.log("User ID: ", data.user_id);
+    
+    //must check if they have a stripe acc
+    const connection = await getConnection();
+
+    const [existingStripeAccountRows] = await connection.execute(
+      "SELECT stripe_id FROM stripe_account WHERE user_id = ?",
+      [data.user_id]
+    );
+    const existingStripeAccount = existingStripeAccountRows[0]?.stripe_id;
+
+    if (existingStripeAccount) {
+      console.log("User already has a Stripe account:", existingStripeAccount);
+      return {url: "http://localhost:3000/payment", stripeId: existingStripeAccount };
+    }
+
     const account = await stripe.accounts.create({
       type: "express",
     });
@@ -30,13 +88,23 @@ const createStripeAccount = async () => {
     // Create an account link for onboarding
     const accountLink = await stripe.accountLinks.create({
       account: account.id,
-      refresh_url: "http://localhost:5173/payment",
-      return_url: "http://localhost:5173/payment",
+      refresh_url: "http://localhost:3000/payment",
+      return_url: "http://localhost:3000/payment",
       type: "account_onboarding",
     });
 
     console.log("Account Link URL: ", accountLink.url);
     console.log(account.id);
+
+    //insert new stripe id into stripe_account
+    const query =
+      "INSERT INTO stripe_account (user_id, stripe_id) VALUES (?, ?)";
+    const [insertResult, insertFields] = await connection.execute(query, [
+      data.user_id,
+      account.id,
+    ]);
+    console.log("Insert Result:", insertResult);
+    console.log("Insert Fields:", insertFields);
 
     return { url: accountLink.url, id: account.id };
   } catch (error) {
@@ -48,9 +116,9 @@ const createStripeAccount = async () => {
 // Example usage: Call this function when a user signs up or when they choose to connect their Stripe account
 const stripeSignUp = async (req, res) => {
   try {
-    console.log("test signup");
-
-    const { url, id } = await createStripeAccount();
+    const { data } = req.body;
+    console.log(data);
+    const { url, id } = await createStripeAccount(data);
     res.status(200).json({ url: url, id: id });
   } catch (error) {
     console.error("Error during signup: ");
@@ -58,7 +126,7 @@ const stripeSignUp = async (req, res) => {
   }
 };
 
-//To check for payment intent success ONLY
+//To check for payment intent success, cancelled and failed
 const webhook = async (req, res) => {
   console.log("webhook called");
 
@@ -67,12 +135,14 @@ const webhook = async (req, res) => {
 
   let paymentIntent;
   let paymentNotification;
+  let status;
 
   // Handle the event
   switch (event.type) {
     case "payment_intent.succeeded":
       paymentIntent = event.data.object;
       console.log("Payment Successful!");
+      status = "COMPLETED";
 
       paymentNotification = {
         type: "payment_success",
@@ -83,6 +153,7 @@ const webhook = async (req, res) => {
     case "payment_intent.payment_failed":
       paymentIntent = event.data.object;
       console.log("Payment Failed!");
+      status = "FAILED";
 
       paymentNotification = {
         type: "payment_failed",
@@ -93,9 +164,21 @@ const webhook = async (req, res) => {
     case "payment_intent.processing":
       paymentIntent = event.data.object;
       console.log("Payment still processing!");
+      status = "PENDING";
 
       paymentNotification = {
         type: "payment_processing",
+        paymentIntent,
+      };
+      break;
+
+    case "payment_intent.canceled":
+      paymentIntent = event.data.object;
+      console.log("Payment cancelled!");
+      status = "CANCELLED";
+
+      paymentNotification = {
+        type: "payment_canceled",
         paymentIntent,
       };
       break;
@@ -107,14 +190,244 @@ const webhook = async (req, res) => {
     default:
       console.log("Unhandled event type: " + event.type);
   }
+
+  const paymentDetails = {
+    paymentId: event.data.object.id,
+    status: status,
+  };
+  
+  await sendPaymentStatusMessageBooking(paymentDetails);
+  await sendPaymentStatusMessageResale(paymentDetails);
+
   // Return a response to acknowledge receipt of the event
   res.json({ received: true });
 };
 
+const processStripePaymentB2C = async (req, res) => {
+  try {
+    const { data } = req.body;
+    const checkoutTickets = data.data; //checkoutTickets is the array of json data
+
+    //create stripe product to push into stripe
+    const products = [];
+    var totalAmt = 0;
+
+    for (const ticket of checkoutTickets) {
+      console.log("single ticket ");
+      console.log(ticket);
+
+      const price = parseFloat(ticket.payment_amount);
+      const eventName = ticket.event_name + " Ticket";
+
+      const product = await stripe.products.create({
+        name: eventName,
+      });
+
+      console.log("product ");
+      console.log(product);
+
+      const priceInCents = Math.round(price * 100);
+      totalAmt += priceInCents;
+
+      const priceStripe = await stripe.prices.create({
+        product: product.id,
+        unit_amount: priceInCents,
+        currency: "sgd",
+      });
+      products.push({ product, priceStripe }); //push the product(ticket) to stripe
+    }
+
+    console.log("totalamt: " + totalAmt);
+
+    const taxRate = await createStripeTaxRate();
+    console.log("Tax Rate ID:", taxRate.id);
+
+    const lineItems = products.map((item) => ({
+      price: item.priceStripe.id,
+      quantity: 1,
+      tax_rates: [taxRate.id],
+    }));
+    console.log("lineitems");
+    console.log(lineItems);
+
+    //create session to connect to stripe
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      line_items: lineItems,
+      success_url: "http://localhost:3000/payment",
+      cancel_url: "http://localhost:3000/payment",
+    });
+    console.log(session.url);
+
+    //get buyer id
+    const buyerID = checkoutTickets.map((ticket) => ticket.user_id);
+    console.log("buyer acc id " + buyerID[0]);
+    //get booking id
+    const bookingID = checkoutTickets.map((ticket) => ticket.booking_id);
+    console.log("booking id " + bookingID[0]);
+
+    const responseData = {
+      status: "success",
+      message: "Transaction successful",
+      sessionUrl: session.url,
+      sessionId: session.id,
+    };
+
+    return res.json(responseData);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ status: "error", message: "Internal server error" });
+  }
+};
+
+const processStripePaymentC2C = async (req, res) => {
+  try {
+    const { data } = req.body;
+    const checkoutTicket = data.data; //checkoutTickets is the array of json data
+    console.log(checkoutTicket);
+
+    //create stripe product to push into stripe
+    const products = [];
+
+    const price = parseFloat(checkoutTicket.payment_amount);
+    const eventName = checkoutTicket.event_name + " Ticket";
+
+    const product = await stripe.products.create({
+      name: eventName,
+    });
+
+    console.log("product ");
+    console.log(product);
+
+    const priceInCents = Math.round(price * 100);
+
+    const priceStripe = await stripe.prices.create({
+      product: product.id,
+      unit_amount: priceInCents,
+      currency: "sgd",
+    });
+    products.push({ product, priceStripe }); //push the product(ticket) to stripe
+
+    const taxRate = await createStripeTaxRate();
+    console.log("Tax Rate ID:", taxRate.id);
+
+    const lineItems = products.map((item) => ({
+      price: item.priceStripe.id,
+      quantity: 1,
+      tax_rates: [taxRate.id],
+    }));
+    console.log("lineitems");
+    console.log(lineItems);
+
+    const sellerID = checkoutTicket.seller_id;
+    console.log(sellerID);
+
+    const buyerID = checkoutTicket.user_id;
+    console.log("buyer acc id " + buyerID);
+
+    //get seller stripe account id from stripe_account table
+    const connection = await getConnection();
+    const [sellerRow] = await connection.execute(
+      "SELECT stripe_id FROM stripe_account WHERE user_id = ?",
+      [checkoutTicket.seller_id]
+    );
+
+    // Seller's stripe_id not found
+    if (!sellerRow || !sellerRow[0]) {
+      return res
+        .status(404)
+        .json({ status: "error", message: "Seller not found" });
+    }
+    const sellerStripeId = sellerRow[0].stripe_id;
+    console.log(sellerStripeId);
+
+    //create session to connect to stripe
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      line_items: lineItems,
+      payment_intent_data: {
+        application_fee_amount: 300,
+        transfer_data: {
+          destination: sellerStripeId,
+        },
+      },
+      success_url: "http://localhost:3000/payment",
+      cancel_url: "http://localhost:3000/payment",
+    });
+    console.log(session.url);
+
+    const responseData = {
+      status: "success",
+      message: "Payment successful",
+      sessionUrl: session.url,
+      sessionId: session.id,
+    };
+    return res.json(responseData);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ status: "error", message: "Internal server error" });
+  }
+};
+
+const sendPaymentStatusMessageBooking = async (paymentDetails) => {
+  try {
+    console.log("booking orch hit");
+    console.log(paymentDetails);
+
+    //mock
+    mock.onPost("http://orchestrator-url.com/api/payment/success").reply(200, {
+      success: true,
+      data: paymentDetails,
+    });
+    // Send the request (this won't actually send a real request, but will be intercepted by the mock)
+    const responseFake = await axios.post(
+      "http://orchestrator-url.com/api/payment/success",
+      paymentDetails
+    );
+    console.log("Message sent to orchestrator:", responseFake.data);
+
+    // //real one
+    // const orchestratorEndpoint = 'http://orchestrator-url.com/api/payment/success';
+    // const response = await axios.post(orchestratorEndpoint, paymentDetails);
+    // console.log('Message sent to booking orchestrator:', response.data);
+  } catch (error) {
+    console.error("Error sending message to orchestrator:", error.message);
+  }
+};
+
+const sendPaymentStatusMessageResale = async (paymentDetails) => {
+  try {
+    console.log("resale orch hit");
+    console.log(paymentDetails);
+
+    //mock
+    mock.onPost("http://orchestrator-url.com/api/payment/success").reply(200, {
+      success: true,
+      data: paymentDetails,
+    });
+    // Send the request (this won't actually send a real request, but will be intercepted by the mock)
+    const responseFake = await axios.post(
+      "http://orchestrator-url.com/api/payment/success",
+      paymentDetails
+    );
+    console.log("Message sent to orchestrator:", responseFake.data);
+
+    // //real one
+    // const orchestratorEndpoint = 'http://orchestrator-url.com/api/payment/success';
+    // const response = await axios.post(orchestratorEndpoint, paymentDetails);
+    // console.log('Message sent to booking orchestrator:', response.data);
+  } catch (error) {
+    console.error("Error sending message to orchestrator:", error.message);
+  }
+};
+
 module.exports = {
-  // processStripePaymentC2C,
-  // processStripePaymentB2C,
-  getPaymentInfo,
+  healthcheck,
+  getStripeAccounts,
+  processStripePaymentC2C,
+  processStripePaymentB2C,
   stripeSignUp,
   webhook,
+  sendPaymentStatusMessageBooking,
+  sendPaymentStatusMessageResale,
 };

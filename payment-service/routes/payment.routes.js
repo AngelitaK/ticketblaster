@@ -1,11 +1,23 @@
-const express = require('express')
-const {getPaymentInfo, stripeSignUp, webhook } = require('../controllers/stripe.controller')
-const router = express.Router()
+const express = require("express");
+const {
+  healthcheck,
+  getStripeAccounts,
+  processStripePaymentC2C,
+  processStripePaymentB2C,
+  stripeSignUp,
+  webhook,
+  sendPaymentStatusMessageBooking,
+  sendPaymentStatusMessageResale,
+} = require("../controllers/stripe.controller");
+const router = express.Router();
 
-// router.post('/payment/v1/stripe/stripe_c2c/:payment_details', processStripePaymentC2C);
-// router.post('/stripe/payment/v1/stripe/stripe_b2c/:payment_details', createCheckoutSessionB2C);
-router.get('/getPaymentInfo', getPaymentInfo);
-router.post('/stripe/sign-up', stripeSignUp);
-router.post('/stripe/webhook', webhook);
+router.get("/payment-healthcheck", healthcheck);
+router.get("/getStripeAccounts", getStripeAccounts);
+router.post("/stripe/processStripePaymentC2C", processStripePaymentC2C);
+router.post("/stripe/processStripePaymentB2C", processStripePaymentB2C);
+router.post("/stripe/sign-up", stripeSignUp);
+router.post("/stripe/webhook", webhook);
+router.post("/booking/orchestrator/notification", sendPaymentStatusMessageBooking);
+router.post("/resale/orchestrator/notification", sendPaymentStatusMessageResale);
 
-module.exports = router 
+module.exports = router;

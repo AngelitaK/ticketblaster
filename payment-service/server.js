@@ -1,9 +1,11 @@
 require('dotenv').config();
 
 const express = require('express');
+const cors = require('cors');
 const app = express();
 const port = 5050;
-app.use(express.json())
+app.use(express.json());
+app.use(cors()); 
 
 console.log('Environment variables: ', process.env);
 console.log('MYSQL_HOST:', process.env.MYSQL_HOST);
