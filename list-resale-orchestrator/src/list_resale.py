@@ -23,7 +23,17 @@ channel = connection.channel()
 
 if not amqp_connection.check_exchange(channel, exchangename, exchangetype):
     print("\nCreate the 'Exchange' before running this microservice. \nExiting the program.")
-    sys.exit(0)  # Exit with a success status
+    sys.exit(0) 
+
+# Healthcheck
+@app.route("/healthcheck", methods=["GET"])
+def healthcheck():
+    return jsonify(
+        {
+            "code": 200,
+            "message": "List resale orchestrator is running!"
+        }
+    )
 
 @app.route("/list_resale", methods=['POST'])
 def list_resale():
