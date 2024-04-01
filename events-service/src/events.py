@@ -42,7 +42,7 @@ class Ticket(db.Model):
     price = db.Column(db.Float, nullable=False)
     availability = db.Column(db.Integer, nullable=False)
     event_id = db.Column(db.Integer, db.ForeignKey("events.event_id"), nullable=False)
-    event = db.relationship("Event", backref=db.backref("tickets", lazy=True))
+    # event = db.relationship("Event", backref=db.backref("tickets", lazy=True))
 
     def __init__(self, ticket_type, ticket_id, price, availability, event_id):
         self.ticket_id = ticket_id
