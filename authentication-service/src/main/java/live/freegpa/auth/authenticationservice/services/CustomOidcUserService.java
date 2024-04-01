@@ -63,6 +63,11 @@ public class CustomOidcUserService extends OidcUserService {
         OAuth2UserInfo oAuth2UserInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(
                 oidcUserRequest.getClientRegistration().getRegistrationId(), oidcUser.getAttributes());
 
+        logger.debug(oAuth2UserInfo.getEmail());
+        logger.debug(oAuth2UserInfo.getName());
+        logger.debug(oAuth2UserInfo.getImageUrl());
+        logger.debug(oAuth2UserInfo.getId());
+
         Optional<User> userOptional = userService.findByEmail(oAuth2UserInfo.getEmail());
         User user;
 
@@ -86,6 +91,6 @@ public class CustomOidcUserService extends OidcUserService {
         }
 
         logger.debug("[OidcUserService] Exiting processOidcUser");
-        return UserDto.create(user.getId(), oidcUser);
+        return UserDto.create(user.getId(), oAuth2UserInfo);
     }
 }

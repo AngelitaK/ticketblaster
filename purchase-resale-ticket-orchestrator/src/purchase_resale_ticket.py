@@ -33,6 +33,15 @@ class PaymentStatus(enum.Enum):
     FAILED = "failed"
 
 
+# Healthcheck
+@app.route("/healthcheck", methods=["GET"])
+def healthcheck():
+    app.logger.info("Healthcheck endpoint reached.")
+    return jsonify(
+        {"code": 200, "message": "Purchase resale ticket service is running!"}
+    )
+
+
 # List tickets for resale
 @app.route("/purchase_listing", methods=["POST"])
 def create_listing():

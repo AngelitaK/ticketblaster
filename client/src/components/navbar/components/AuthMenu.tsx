@@ -37,7 +37,7 @@ export const AuthMenu = ({ user, handleSignOutClick }: AuthMenuProps) => {
           <Avatar
             size={"sm"}
             src=""
-            name={user?.username}
+            name={user?.name}
             referrerPolicy="no-referrer"
           />
           <VStack
@@ -46,7 +46,7 @@ export const AuthMenu = ({ user, handleSignOutClick }: AuthMenuProps) => {
             spacing="1px"
             ml="2"
           >
-            <Text fontSize="sm" color="white">{user?.username}</Text>
+            <Text fontSize="sm" color="white">{user?.name}</Text>
             <Text fontSize="xs" color="white">
               {user?.role}
             </Text>
@@ -59,14 +59,14 @@ export const AuthMenu = ({ user, handleSignOutClick }: AuthMenuProps) => {
           <Center>
             <Avatar
               size={"2xl"}
-              src=""
-              name={user?.username}
+              src={user?.imageUrl}
+              name={user?.name}
               referrerPolicy="no-referrer"
             />
           </Center>
           <br />
           <Center>
-            <p>{user?.username}</p>
+            <p>{user?.name}</p>
           </Center>
           <br />
           <MenuDivider />

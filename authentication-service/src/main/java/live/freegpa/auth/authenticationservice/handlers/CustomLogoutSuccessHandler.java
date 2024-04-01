@@ -15,7 +15,7 @@ public class CustomLogoutSuccessHandler implements LogoutSuccessHandler {
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         // Instead of setting content type and writing a JSON response,
         // redirect the user to the login page
-        String loginPageUrl = "/login"; // Change this to the URL of your login page
-        response.sendRedirect(loginPageUrl);
+        String loginPageUrl = "http://localhost:3000"; // Change this to the URL of your login page
+        response.setStatus(200);
     }
 }

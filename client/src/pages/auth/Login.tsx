@@ -10,23 +10,21 @@ import {
   Text,
 } from "@chakra-ui/react";
 
-import { useAuth } from "~auth";
+import {GOOGLE_AUTH_URL} from "~shared/constants";
 
 const LoginPage = () => {
-  const { googleAuth } = useAuth();
-
   return (
-    <Flex minH="100vh" align="center" justify="center">
-      <Helmet>
+    <Flex minH="100vh" align="center" justify="center" bg={"branding.100"}>
+        <Helmet>
         <title>Sign in</title>
         <meta name="description" content="Sign in" />
       </Helmet>
       <Stack
-        spacing={8}
-        mx="auto"
-        maxW="lg"
-        w={{ base: "90%", sm: "full" }}
-        p={1}
+          spacing={8}
+          mx="auto"
+          maxW="lg"
+          w={{ base: "90%", sm: "full" }}
+          p={1}
       >
         <Box rounded="lg" bg={"white"} boxShadow="lg" p={8}>
           <Stack align="center" mt="5" mb="10">
@@ -36,12 +34,13 @@ const LoginPage = () => {
           </Stack>
           <Stack spacing={6} alignItems="center" mb="6">
             <Button
-              w={{ base: "full", sm: "80%" }}
-              size="lg"
-              variant="outline"
-              colorScheme="google"
-              leftIcon={<FcGoogle />}
-              onClick={googleAuth}
+                w={{ base: "full", sm: "80%" }}
+                size="lg"
+                as="a"
+                variant="outline"
+                colorScheme="google"
+                leftIcon={<FcGoogle />}
+                href={GOOGLE_AUTH_URL}
             >
               <Center>
                 <Text>Sign in with Google</Text>

@@ -5,5 +5,6 @@ export type AuthContextType = {
   user: UserData | null;
   signIn: () => void;
   googleAuth: () => void;
+  getUserData: () => void;
   signOut: () => void;
 };

@@ -1,8 +1,6 @@
 package live.freegpa.auth.authenticationservice.dtos;
 
 import live.freegpa.auth.authenticationservice.utils.OAuth2UserInfo;
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
@@ -15,29 +13,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class UserDto implements OAuth2User, OidcUser {
-    @Getter
     private int id;
     private String name;
-    @Getter
     private String email;
-    @Getter
     private String imageUrl;
-    @Getter
     private String provider;
     private Collection<? extends GrantedAuthority> authorities;
-    @Getter
     private String role;
-    @Setter
-    @Getter
     private boolean isExpired;
-    @Setter
-    @Getter
     private boolean isLocked;
-    @Setter
-    @Getter
     private boolean isCredentialsExpired;
-    @Setter
-    @Getter
     private boolean isEnabled;
 
     private UserDto(int id, String name, String email, String imageUrl, String provider,
@@ -105,14 +90,34 @@ public class UserDto implements OAuth2User, OidcUser {
         return attributes;
     }
 
+    public int getId() {
+        return this.id;
+    }
+
     @Override
-    public Map<String, Object> getClaims() {
-        return Collections.emptyMap();
+    public String getName() {
+        return this.name;
+    }
+
+    public String getEmail() {
+        return this.email;
+    }
+
+    public String getImageUrl() {
+        return this.imageUrl;
+    }
+
+    public String getProvider() {
+        return this.provider;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return this.authorities;
+    }
+
+    public String getRole() {
+        return this.role;
     }
 
     @Override
@@ -126,11 +131,7 @@ public class UserDto implements OAuth2User, OidcUser {
     }
 
     @Override
-    public String getName() {
-        return this.name;
-    }
-
-    public int getId() {
-        return this.id;
+    public Map<String, Object> getClaims() {
+        return Collections.emptyMap();
     }
 }
