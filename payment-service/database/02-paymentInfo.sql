@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS `paymentinfo` (
     `seller_id` INT,
     `amount` FLOAT(7) NOT NULL,
 	`transaction_type` ENUM('B2C', 'C2C') NOT NULL,
-    `status` ENUM('PENDING', 'COMPLETED', 'FAILED'),
+    `status` ENUM('PENDING', 'COMPLETED', 'FAILED', 'CANCELLED'),
     PRIMARY KEY (`payment_id`),
     FOREIGN KEY (`buyer_id`) REFERENCES users(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (`seller_id`) REFERENCES users(`id`) ON DELETE CASCADE ON UPDATE CASCADE

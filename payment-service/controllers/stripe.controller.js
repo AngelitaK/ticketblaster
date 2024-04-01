@@ -1,5 +1,8 @@
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const { getConnection } = require("../db");
+const axios = require("axios");
+const MockAdapter = require("axios-mock-adapter");
+const mock = new MockAdapter(axios);
 
 //tax rate
 const createStripeTaxRate = async () => {
@@ -61,6 +64,21 @@ const createStripeAccount = async (data) => {
   try {
     console.log("Data received from frontend: ", data);
     console.log("User ID: ", data.user_id);
+    
+    //must check if they have a stripe acc
+    const connection = await getConnection();
+
+    const [existingStripeAccountRows] = await connection.execute(
+      "SELECT stripe_id FROM stripe_account WHERE user_id = ?",
+      [data.user_id]
+    );
+    const existingStripeAccount = existingStripeAccountRows[0]?.stripe_id;
+
+    if (existingStripeAccount) {
+      console.log("User already has a Stripe account:", existingStripeAccount);
+      return { stripeId: existingStripeAccount };
+    }
+
     const account = await stripe.accounts.create({
       type: "express",
     });
@@ -76,15 +94,17 @@ const createStripeAccount = async (data) => {
     console.log("Account Link URL: ", accountLink.url);
     console.log(account.id);
 
-    //insert into stripe_account
-    const connection = await getConnection();
-    const query = "INSERT INTO stripe_account (user_id, stripe_id) VALUES (?, ?)";
-    const [insertResult, insertFields] = await connection.execute(query, [data.user_id, account.id]);
+    //insert new stripe id into stripe_account
+    const query =
+      "INSERT INTO stripe_account (user_id, stripe_id) VALUES (?, ?)";
+    const [insertResult, insertFields] = await connection.execute(query, [
+      data.user_id,
+      account.id,
+    ]);
     console.log("Insert Result:", insertResult);
     console.log("Insert Fields:", insertFields);
 
     return { url: accountLink.url, id: account.id };
-    // return { url: accountLink.url };
   } catch (error) {
     console.error("Error creating Stripe Connect Express account:", error);
     throw error;
@@ -150,6 +170,17 @@ const webhook = async (req, res) => {
       };
       break;
 
+    case "payment_intent.canceled":
+      paymentIntent = event.data.object;
+      console.log("Payment cancelled!");
+      status = "CANCELLED";
+
+      paymentNotification = {
+        type: "payment_canceled",
+        paymentIntent,
+      };
+      break;
+
     case "payment_method.attached":
       const paymentMethod = event.data.object;
       break;
@@ -157,17 +188,34 @@ const webhook = async (req, res) => {
     default:
       console.log("Unhandled event type: " + event.type);
   }
-  console.log("stat " + status);
 
-  // Get the latest payment_log_id from the PaymentInfo table
-  const connection = await getConnection();
-  const [latestPaymentIdRows] = await connection.query(
-    "SELECT MAX(payment_id) AS maxPaymentLogId FROM paymentinfo"
-  );
-  const latestPaymentId = latestPaymentIdRows[0].maxPaymentLogId;
-  console.log("latest id: " + latestPaymentId);
-  const updateQuery = "UPDATE paymentinfo SET status = ? WHERE payment_id = ?";
-  await connection.execute(updateQuery, [status, latestPaymentId]);
+  // // Get the latest payment_log_id from the PaymentInfo table
+  // const connection = await getConnection();
+  // const [latestPaymentIdRows] = await connection.query(
+  //   "SELECT MAX(payment_id) AS maxPaymentLogId FROM paymentinfo"
+  // );
+  // const latestPaymentId = latestPaymentIdRows[0].maxPaymentLogId;
+  // console.log("latest id: " + latestPaymentId);
+  // const updateQuery = "UPDATE paymentinfo SET status = ? WHERE payment_id = ?";
+  // await connection.execute(updateQuery, [status, latestPaymentId]);
+
+  // // Retrieve transaction type from the PaymentInfo table
+  // const [transactionTypeRows] = await connection.query("SELECT transaction_type FROM paymentinfo WHERE payment_id = ?", [latestPaymentId]);
+  // const transactionType = transactionTypeRows[0]?.transaction_type;
+
+  // if(status == "COMPLETED" || status == "FAILED"){
+  //   // Send payment status message to orchestrator
+  const paymentDetails = {
+    paymentId: event.data.object.id,
+    status: status,
+  };
+  //   if(transactionType == "B2C"){
+  //   }
+  //   else{
+  //   }
+  // }
+  await sendPaymentStatusMessageBooking(paymentDetails);
+  await sendPaymentStatusMessageResale(paymentDetails);
 
   // Return a response to acknowledge receipt of the event
   res.json({ received: true });
@@ -236,26 +284,26 @@ const processStripePaymentB2C = async (req, res) => {
     const bookingID = checkoutTickets.map((ticket) => ticket.booking_id);
     console.log("booking id " + bookingID[0]);
 
-    //insert to mysql
-    const connection = await getConnection();
-    const query =
-      "INSERT INTO ticketblaster.paymentinfo (booking_id, buyer_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?)";
-    const booking_id = bookingID[0];
-    const buyer_id = buyerID[0];
-    const amount = totalAmt / 100.0;
-    const type = "B2C";
-    const status = "PENDING";
+    // //insert to mysql
+    // const connection = await getConnection();
+    // const query =
+    //   "INSERT INTO ticketblaster.paymentinfo (booking_id, buyer_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?)";
+    // const booking_id = bookingID[0];
+    // const buyer_id = buyerID[0];
+    // const amount = totalAmt / 100.0;
+    // const type = "B2C";
+    // const status = "PENDING";
 
-    // Execute the query
-    const [insertResult, insertFields] = await connection.execute(query, [
-      booking_id,
-      buyer_id,
-      amount,
-      type,
-      status,
-    ]);
-    console.log("Insert Result:", insertResult);
-    console.log("Insert Fields:", insertFields);
+    // // Execute the query
+    // const [insertResult, insertFields] = await connection.execute(query, [
+    //   booking_id,
+    //   buyer_id,
+    //   amount,
+    //   type,
+    //   status,
+    // ]);
+    // console.log("Insert Result:", insertResult);
+    // console.log("Insert Fields:", insertFields);
 
     const responseData = {
       status: "success",
@@ -347,23 +395,22 @@ const processStripePaymentC2C = async (req, res) => {
     });
     console.log(session.url);
 
-    //insert to mysql
-    const query =
-      "INSERT INTO ticketblaster.paymentinfo (listing_id, buyer_id, seller_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?, ?)";
-    const type = "C2C";
-    const status = "PENDING";
-
-    // Execute the query
-    const [insertResult, insertFields] = await connection.execute(query, [
-      checkoutTicket.listing_id,
-      buyerID,
-      sellerID,
-      price,
-      type,
-      status,
-    ]);
-    console.log("Insert Result:", insertResult);
-    console.log("Insert Fields:", insertFields);
+    // //insert to mysql
+    // const query =
+    //   "INSERT INTO ticketblaster.paymentinfo (listing_id, buyer_id, seller_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?, ?)";
+    // const type = "C2C";
+    // const status = "PENDING";
+    // // Execute the query
+    // const [insertResult, insertFields] = await connection.execute(query, [
+    //   checkoutTicket.listing_id,
+    //   buyerID,
+    //   sellerID,
+    //   price,
+    //   type,
+    //   status,
+    // ]);
+    // console.log("Insert Result:", insertResult);
+    // console.log("Insert Fields:", insertFields);
 
     const responseData = {
       status: "success",
@@ -378,6 +425,58 @@ const processStripePaymentC2C = async (req, res) => {
   }
 };
 
+const sendPaymentStatusMessageBooking = async (paymentDetails) => {
+  try {
+    console.log("booking orch hit");
+    console.log(paymentDetails);
+
+    //mock
+    mock.onPost("http://orchestrator-url.com/api/payment/success").reply(200, {
+      success: true,
+      data: paymentDetails,
+    });
+    // Send the request (this won't actually send a real request, but will be intercepted by the mock)
+    const responseFake = await axios.post(
+      "http://orchestrator-url.com/api/payment/success",
+      paymentDetails
+    );
+    console.log("Message sent to orchestrator:", responseFake.data);
+
+    // //real one
+    // const orchestratorEndpoint = 'http://orchestrator-url.com/api/payment/success';
+    // const response = await axios.post(orchestratorEndpoint, paymentDetails);
+    // console.log('Message sent to booking orchestrator:', response.data);
+  } catch (error) {
+    console.error("Error sending message to orchestrator:", error.message);
+  }
+};
+
+const sendPaymentStatusMessageResale = async (paymentDetails) => {
+  try {
+    console.log("resale orch hit");
+    console.log(paymentDetails);
+
+    //mock
+    mock.onPost("http://orchestrator-url.com/api/payment/success").reply(200, {
+      success: true,
+      data: paymentDetails,
+    });
+    // Send the request (this won't actually send a real request, but will be intercepted by the mock)
+    const responseFake = await axios.post(
+      "http://orchestrator-url.com/api/payment/success",
+      paymentDetails
+    );
+    console.log("Message sent to orchestrator:", responseFake.data);
+
+    // //real one
+    // const orchestratorEndpoint = 'http://orchestrator-url.com/api/payment/success';
+    // const response = await axios.post(orchestratorEndpoint, paymentDetails);
+    // console.log('Message sent to booking orchestrator:', response.data);
+  } catch (error) {
+    console.error("Error sending message to orchestrator:", error.message);
+  }
+};
+
 module.exports = {
   getPaymentInfo,
   getStripeAccounts,
@@ -385,4 +484,6 @@ module.exports = {
   processStripePaymentB2C,
   stripeSignUp,
   webhook,
+  sendPaymentStatusMessageBooking,
+  sendPaymentStatusMessageResale,
 };
