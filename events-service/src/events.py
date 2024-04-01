@@ -42,9 +42,10 @@ class Ticket(db.Model):
     price = db.Column(db.Float, nullable=False)
     availability = db.Column(db.Integer, nullable=False)
     event_id = db.Column(db.Integer, db.ForeignKey("events.event_id"), nullable=False)
-    event = db.relationship("Event", backref=db.backref("tickets", lazy=True))
+    # event = db.relationship("Event", backref=db.backref("tickets", lazy=True))
 
-    def __init__(self, ticket_type, price, availability, event_id):
+    def __init__(self, ticket_type, ticket_id, price, availability, event_id):
+        self.ticket_id = ticket_id
         self.ticket_type = ticket_type
         self.price = price
         self.availability = availability
@@ -72,11 +73,12 @@ class Event(db.Model):
     event_details = db.Column(db.String(64), nullable=False)
     event_location = db.Column(db.String(64), nullable=False)
 
-    def __init__(self, event_name, event_datetime, event_details, event_location):
+    def __init__(self, event_name, event_datetime, event_details, event_location, event_id):
         self.event_name = event_name
         self.event_datetime = event_datetime
         self.event_details = event_details
         self.event_location = event_location
+        self.event_id = event_id
 
     def json(self):
         return {
@@ -85,7 +87,7 @@ class Event(db.Model):
             "event_datetime": self.event_datetime.isoformat(),
             "event_details": self.event_details,
             "event_location": self.event_location,
-            "tickets": [ticket.json() for ticket in self.tickets],
+            # "tickets": [ticket.json() for ticket in self.tickets],
         }
 
 

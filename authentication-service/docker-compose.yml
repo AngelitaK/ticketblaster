@@ -10,7 +10,6 @@ services:
       - .env.local
     volumes:
       - gradle-cache:/root/.gradle
-      # - ./src:/app/src
     depends_on:
       auth-service-db:
         condition: service_healthy
