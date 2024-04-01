@@ -1,6 +1,6 @@
 const express = require("express");
 const {
-  getPaymentInfo,
+  healthcheck,
   getStripeAccounts,
   processStripePaymentC2C,
   processStripePaymentB2C,
@@ -11,7 +11,7 @@ const {
 } = require("../controllers/stripe.controller");
 const router = express.Router();
 
-router.get("/getPaymentInfo", getPaymentInfo);
+router.get("/payment-healthcheck", healthcheck);
 router.get("/getStripeAccounts", getStripeAccounts);
 router.post("/stripe/processStripePaymentC2C", processStripePaymentC2C);
 router.post("/stripe/processStripePaymentB2C", processStripePaymentB2C);

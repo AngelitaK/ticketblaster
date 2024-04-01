@@ -21,21 +21,23 @@ const createStripeTaxRate = async () => {
   }
 };
 
-// Function to fetch data from the ticketblaster schema from MySQL
-const getPaymentInfo = async (req, res) => {
+const healthcheck = async (req, res) => {
   try {
-    // Get a connection from the pool
     const connection = await getConnection();
+    await connection.execute('SELECT 1');
 
-    // Execute the query
-    const [rows, fields] = await connection.query("SELECT * FROM paymentinfo");
-    console.log("SUCCESS: ", rows);
-
-    // Send the fetched data as response
-    res.status(200).json({ data: rows });
+    // Check if the query was successful
+    return res.status(200).json({
+      status: 'ok',
+      message: 'Payment service is healthy',
+      version: '1.0.0'
+    });
   } catch (error) {
-    console.error("Error fetching payment data: " + error.stack);
-    return res.status(500).json({ error: "Error fetching payment data" });
+    console.error('Health check failed:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: 'An error occurred during the health check of payment service'
+    });
   }
 };
 
@@ -76,7 +78,7 @@ const createStripeAccount = async (data) => {
 
     if (existingStripeAccount) {
       console.log("User already has a Stripe account:", existingStripeAccount);
-      return { stripeId: existingStripeAccount };
+      return {url: "http://localhost:3000/payment", stripeId: existingStripeAccount };
     }
 
     const account = await stripe.accounts.create({
@@ -189,31 +191,11 @@ const webhook = async (req, res) => {
       console.log("Unhandled event type: " + event.type);
   }
 
-  // // Get the latest payment_log_id from the PaymentInfo table
-  // const connection = await getConnection();
-  // const [latestPaymentIdRows] = await connection.query(
-  //   "SELECT MAX(payment_id) AS maxPaymentLogId FROM paymentinfo"
-  // );
-  // const latestPaymentId = latestPaymentIdRows[0].maxPaymentLogId;
-  // console.log("latest id: " + latestPaymentId);
-  // const updateQuery = "UPDATE paymentinfo SET status = ? WHERE payment_id = ?";
-  // await connection.execute(updateQuery, [status, latestPaymentId]);
-
-  // // Retrieve transaction type from the PaymentInfo table
-  // const [transactionTypeRows] = await connection.query("SELECT transaction_type FROM paymentinfo WHERE payment_id = ?", [latestPaymentId]);
-  // const transactionType = transactionTypeRows[0]?.transaction_type;
-
-  // if(status == "COMPLETED" || status == "FAILED"){
-  //   // Send payment status message to orchestrator
   const paymentDetails = {
     paymentId: event.data.object.id,
     status: status,
   };
-  //   if(transactionType == "B2C"){
-  //   }
-  //   else{
-  //   }
-  // }
+  
   await sendPaymentStatusMessageBooking(paymentDetails);
   await sendPaymentStatusMessageResale(paymentDetails);
 
@@ -283,27 +265,6 @@ const processStripePaymentB2C = async (req, res) => {
     //get booking id
     const bookingID = checkoutTickets.map((ticket) => ticket.booking_id);
     console.log("booking id " + bookingID[0]);
-
-    // //insert to mysql
-    // const connection = await getConnection();
-    // const query =
-    //   "INSERT INTO ticketblaster.paymentinfo (booking_id, buyer_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?)";
-    // const booking_id = bookingID[0];
-    // const buyer_id = buyerID[0];
-    // const amount = totalAmt / 100.0;
-    // const type = "B2C";
-    // const status = "PENDING";
-
-    // // Execute the query
-    // const [insertResult, insertFields] = await connection.execute(query, [
-    //   booking_id,
-    //   buyer_id,
-    //   amount,
-    //   type,
-    //   status,
-    // ]);
-    // console.log("Insert Result:", insertResult);
-    // console.log("Insert Fields:", insertFields);
 
     const responseData = {
       status: "success",
@@ -395,23 +356,6 @@ const processStripePaymentC2C = async (req, res) => {
     });
     console.log(session.url);
 
-    // //insert to mysql
-    // const query =
-    //   "INSERT INTO ticketblaster.paymentinfo (listing_id, buyer_id, seller_id, amount, transaction_type, `status`) VALUES (?, ?, ?, ?, ?, ?)";
-    // const type = "C2C";
-    // const status = "PENDING";
-    // // Execute the query
-    // const [insertResult, insertFields] = await connection.execute(query, [
-    //   checkoutTicket.listing_id,
-    //   buyerID,
-    //   sellerID,
-    //   price,
-    //   type,
-    //   status,
-    // ]);
-    // console.log("Insert Result:", insertResult);
-    // console.log("Insert Fields:", insertFields);
-
     const responseData = {
       status: "success",
       message: "Payment successful",
@@ -478,7 +422,7 @@ const sendPaymentStatusMessageResale = async (paymentDetails) => {
 };
 
 module.exports = {
-  getPaymentInfo,
+  healthcheck,
   getStripeAccounts,
   processStripePaymentC2C,
   processStripePaymentB2C,
