@@ -21,8 +21,3 @@ INSERT INTO stripe_account (user_id, stripe_id)
 VALUES
     (1, 'acct_1OyAD9E9O8UMGA0s'),
     (2, 'acct_1OwhYzE48fSaRjF6');
-
-INSERT INTO paymentinfo (listing_id, booking_id, buyer_id, seller_id, amount, transaction_type, `status`)
-VALUES
-	(NULL, 1, 3, NULL, 120.00, "B2C", "COMPLETED"),
-    (1, NULL, 3, 1, 250.00, "C2C", "COMPLETED");

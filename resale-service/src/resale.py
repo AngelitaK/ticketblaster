@@ -9,6 +9,8 @@ from flask import Flask, request, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from mysql.connector.locales.eng import client_error
+
 
 app = Flask(__name__)
 CORS(app)

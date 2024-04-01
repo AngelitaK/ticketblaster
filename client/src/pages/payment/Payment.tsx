@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import React from "react";
 import { Helmet } from "react-helmet-async";
-import { Box, Button, Text } from "@chakra-ui/react";
+import { Box, Button, Text, useToast, UseToastOptions } from "@chakra-ui/react";
 import { useAuth } from "~auth";
 import axios from "axios";
 
@@ -18,6 +18,7 @@ const secretKey =
 const stripe = new Stripe(secretKey, { apiVersion: "2023-10-16" });
 
 const Payment: React.FC = () => {
+  const toast = useToast();
   //check if stripe is initialised
   if (!stripe) {
     console.error("Stripe is not initialised.");
@@ -26,7 +27,7 @@ const Payment: React.FC = () => {
 
   const stripeOnboarding = async () => {
     try {
-      const data = { user_id: 4 };
+      const data = { user_id: 3 };
       console.log(data);
       
       const response = await fetch("http://localhost:5050/api/stripe/sign-up", {
@@ -45,7 +46,12 @@ const Payment: React.FC = () => {
       console.log(responseData);
       window.location.href = responseData.url;
     } catch (error) {
-      alert("Error! Please try again");
+      toast({
+        title: "You already have a Stripe account",
+        status: "error",
+        isClosable: true,
+      })
+      // alert("Error! Please try again");
       console.error(error);
     }
   };

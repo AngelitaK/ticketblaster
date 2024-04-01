@@ -92,7 +92,7 @@ def create_listing():
         )
 
     # simulate get stripe account
-    # response = requests.get(f"http://payment-service:5002/api/v1/payment/get_stripe_account/buy/{user_id}")
+    # response = requests.get(f"http://payment-service:5050/api/v1/payment/get_stripe_account/buy/{user_id}")
     response.status_code = 200  # TODO: Remove line to get actual data
 
     if response.status_code < 200 or response.status_code >= 300:

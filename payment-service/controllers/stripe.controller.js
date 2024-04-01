@@ -78,7 +78,8 @@ const createStripeAccount = async (data) => {
 
     if (existingStripeAccount) {
       console.log("User already has a Stripe account:", existingStripeAccount);
-      return {url: "http://localhost:3000/payment", stripeId: existingStripeAccount };
+      // return {stripeId: existingStripeAccount };
+      return;
     }
 
     const account = await stripe.accounts.create({
@@ -121,7 +122,7 @@ const stripeSignUp = async (req, res) => {
     const { url, id } = await createStripeAccount(data);
     res.status(200).json({ url: url, id: id });
   } catch (error) {
-    console.error("Error during signup: ");
+    console.error("Error during signup: " + error);
     res.status(500).json({ error });
   }
 };

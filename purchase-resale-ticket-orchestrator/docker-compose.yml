@@ -66,8 +66,40 @@ services:
     restart: always
     env_file:
       - ../resale-service/.env.local
-    environment:
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    # environment:
+    #   MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 15s
+    
+  payment-service:
+      build: ../payment-service
+      container_name: payment-service
+      ports:
+        - "5050:5050"
+      env_file:
+        - ../payment-service/.env
+      depends_on:
+        payment-database:
+          condition: service_healthy
+      healthcheck:
+        test: [ "CMD-SHELL", "curl --fail localhost:5050/api/payment-healthcheck || exit 1" ]
+        interval: 10s
+        timeout: 500s
+        retries: 50
+        start_period: 35s
+
+  payment-database:
+    build: ../payment-service/database
+    container_name: payment_database
+    volumes:
+      - payment-data:/var/lib/mysql  # Define the volume here
+    restart: always
+    env_file:
+      - ../payment-service/.env
     healthcheck:
       test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
       interval: 10s
@@ -79,4 +111,6 @@ volumes:
 #  purchase-resale-ticket-data:
 #    driver: local
   resale-data:
+    driver: local
+  payment-data:
     driver: local
