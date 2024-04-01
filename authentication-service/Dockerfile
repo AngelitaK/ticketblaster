@@ -11,7 +11,7 @@ WORKDIR /app
 # COPY settings.gradle.kts .
 
 # Copy the source code
-# COPY src src
+COPY src src
 
 # Use the Gradle wrapper to run the application, avoiding the daemon
 ENTRYPOINT ["./gradlew", "--no-daemon", "bootRun"]

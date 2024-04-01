@@ -4,7 +4,7 @@ import { useToast } from "@chakra-ui/react";
 
 import useAuthStore from "~store/AuthStore";
 
-import { api, createErrorHandler } from "~api";
+import { api, createErrorHandler, handleResponse } from "~api";
 import {
   AuthContextType,
 } from "~types/auth";
@@ -43,7 +43,7 @@ const useProvideAuth = (): AuthContextType => {
     }
   };
 
-  const googleAuth = async () => {
+  const googleAuth = async (): Promise<void> => {
     try {
       const { data } = await api.get("/auth/google");
       window.location.assign(data.url);
@@ -52,13 +52,33 @@ const useProvideAuth = (): AuthContextType => {
     }
   }
 
-  const signOut = async () => {
+  const getUserData = async (): Promise<void> => {
     try {
-      await api.post("/auth/signout");
-      logout();
-      navigate("/signin");
+      const response = await api.get("/api/v1/user/me");
+      const data = await handleResponse(response);
+      console.debug(data);
+
+      if (data) {
+        login(data);
+        navigate("/home");
+      }
     } catch (error) {
-      errorHandler(error);
+      console.debug(error);
+      navigate("/login");
+    }
+  };
+
+  const signOut = async (): Promise<void> => {
+    try {
+      const response = await api.post("/auth/logout");
+      console.debug("Logging out...")
+      if (response.status === 200 && isAuthenticated) {
+        console.debug("Logging out...")
+        logout();
+        navigate("/login");
+      }
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -67,6 +87,7 @@ const useProvideAuth = (): AuthContextType => {
     user,
     signIn,
     googleAuth,
+    getUserData,
     signOut,
   };
 };

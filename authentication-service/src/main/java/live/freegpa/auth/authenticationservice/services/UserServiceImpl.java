@@ -21,19 +21,30 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Optional<User> findById(int id) {
+        return userRepository.findById(id);
+    }
+
+    @Override
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(email);
     }
 
     @Override
-    public User registerNewUser(String provider, OAuth2UserInfo userOAuth2Dto) {
+    public User registerNewUser(String provider, OAuth2UserInfo oAuth2UserInfo) {
         logger.debug("[UserService] Registering new user");
+
+        logger.debug(oAuth2UserInfo.getEmail());
+        logger.debug(oAuth2UserInfo.getName());
+        logger.debug(oAuth2UserInfo.getImageUrl());
+        logger.debug(oAuth2UserInfo.getId());
+
         User mockUser = new User();
         mockUser.setProviderId(provider);
-        mockUser.setName(userOAuth2Dto.getName());
-        mockUser.setEmail(userOAuth2Dto.getEmail()); // Use the email passed to the method
+        mockUser.setName(oAuth2UserInfo.getName());
+        mockUser.setEmail(oAuth2UserInfo.getEmail()); // Use the email passed to the method
         mockUser.setRoles(null);
-        mockUser.setImageUrl(userOAuth2Dto.getImageUrl());
+        mockUser.setImageUrl(oAuth2UserInfo.getImageUrl());
         logger.debug("[UserService] Set user attributes");
 
         userRepository.save(mockUser);

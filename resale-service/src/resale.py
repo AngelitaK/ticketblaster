@@ -142,6 +142,17 @@ def get_listing(listing_id):
         }
     ), 404
 
+# Get all listings
+@app.route("/get_all_listings", methods=["GET"])
+def get_all_listings():
+    app.logger.info("Get all listings endpoint reached.")
+    listings = Listing.query.all()
+
+    if len(listings):
+        return jsonify(
+            {"code": 200, "data": {"listings": [listing.json() for listing in listings]}}
+        )
+    return jsonify({"code": 404, "message": "There are no listings."}), 404
 
 # Get all listings (All filter by event)
 @app.route("/get_listings/<int:event_id>", methods=["GET"])
