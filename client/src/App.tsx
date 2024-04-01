@@ -20,6 +20,7 @@ const PrivateRoute = lazy(() => import("~shared/routes/PrivateRoute"));
 // Public Page
 const LandingPage = lazy(() => import("~pages/landing/Landing"));
 const LoginPage = lazy(() => import("~pages/auth/Login"));
+const PaymentPage = lazy(() => import("~pages/payment/Payment"));
 
 // Private Page
 const HomePage = lazy(() => import("~pages/home/Home"));
@@ -71,6 +72,7 @@ const App = () => {
                 <Route path="/resale/:eventId" element={<ResaleDetails />} />
                 <Route path="/resale" element={<ResalePage />} />
                 <Route path="/createEvent" element={<CreateEvent />} />
+                <Route path="/payment" element={<PaymentPage />} />
               </Route>
               <Route
                 element={<PrivateRoute isAuthenticated={isAuthenticated} />}
