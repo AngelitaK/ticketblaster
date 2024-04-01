@@ -43,12 +43,15 @@ public class JwtUtils {
 
     public String createToken(Authentication authentication) {
         logger.debug("[JwtUtils] Create Token");
-        logger.debug(String.valueOf(tokenExpirationMs));
+
         UserDto defaultOidcUser = (UserDto) authentication.getPrincipal();
+        defaultOidcUser.getAttributes().forEach((key, value) -> {
+            logger.debug(key + ": " + value);
+        });
+
         logger.debug(defaultOidcUser.getEmail());
         logger.debug(defaultOidcUser.getName());
-        logger.debug(defaultOidcUser.getPicture());
-        // logger.debug(String.valueOf(authentication.getPrincipal()));
+        logger.debug(defaultOidcUser.getImageUrl());
         Instant instant = Instant.now();
         Instant instant2 = instant.plus(tokenExpirationMs, ChronoUnit.MILLIS);
         Date now = Date.from(instant);
@@ -64,15 +67,11 @@ public class JwtUtils {
         JwtBuilder jwtBuilder = Jwts.builder()  // A builder for constructing unprotected JWTs, signed JWTs, and encrypted JWTs.
                 .subject("test")  // Sets the JWT sub (subject) claim.
                 .issuer("localhost:8080")
-                .claim("id", ((UserDto) authentication.getPrincipal()).getId())
-                .claim("details", authentication.getDetails())
-                // .claim("authorities", authentication.getAuthorities())
-                // .claim("principal", authentication.getPrincipal())
-                // .claim("credentials", authentication.getCredentials())  // empty. do not use for security reason
+                .claim("id", defaultOidcUser.getId())
                 .claim("role", "USER")
                 .claim("email", defaultOidcUser.getEmail())
                 .claim("full_name", defaultOidcUser.getName())
-                .claim("image_url", defaultOidcUser.getPicture())
+                .claim("image_url", defaultOidcUser.getImageUrl())
                 .issuedAt(now)  // Sets the JWT iat (issued at) claim.
                 .expiration(expiry)  // Sets the JWT exp (expiration) claim.
                 .signWith(rsaKeyProperties.privateKey());  // Signs the JWT with private key.

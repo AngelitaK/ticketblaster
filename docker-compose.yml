@@ -1,0 +1,200 @@
+version: '3.8'
+
+services:
+  api-gateway:  #4
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - gateway-gradle-cache:/root/.gradle
+    depends_on:
+      consul:
+        condition: service_healthy
+      purchase-resale-ticket-orchestrator:
+        condition: service_healthy
+
+  auth-service:  #2
+    build: ./authentication-service
+    container_name: auth-service
+    env_file:
+      - ./authentication-service/.env.local
+    volumes:
+      - auth-gradle-cache:/root/.gradle
+    depends_on:
+      auth-service-db:
+        condition: service_healthy
+
+  auth-service-db:  #1
+    build: ./authentication-service/database
+    container_name: auth-service-db
+    env_file:
+      - ./authentication-service/.env.local
+    volumes:
+      - auth-db-data:/var/lib/mysql
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "mysqladmin ping -h localhost"
+      ]
+      timeout: 10s
+      retries: 50
+
+  booking-service:
+    build: ./booking-service
+    container_name: booking-service
+    ports:
+      - '9090:9090'
+    volumes:
+      - booking-gradle-cache:/root/.gradle
+    env_file:
+      - ./booking-service/.env.local
+    depends_on:
+      booking-database:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "bin/grpc_health_probe-linux-amd64 -addr=:9090" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+
+  booking-database:
+    build: ./booking-service/database
+    container_name: booking-database
+    volumes:
+      - booking-data:/var/lib/mysql
+    env_file:
+      - ./booking-service/.env.local
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "mysqladmin ping -h localhost"
+      ]
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  client:
+    build: ./client
+    container_name: client
+    ports:
+      - "3000:3000"  # Initially 5173:5173
+
+  consul:  #1
+    image: hashicorp/consul:1.18.1
+    container_name: consul
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8500" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 10s
+
+  events-service:
+    build: ./events-service
+    container_name: events-service
+    env_file:
+      - ./events-service/.env
+    depends_on:
+      events-database:
+        condition: service_healthy
+
+  events-database:
+    build: ./events-service/database
+    container_name: events-database
+    volumes:
+      - events-data:/var/lib/mysql
+    restart: always
+    env_file:
+      - ./events-service/.env
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 30s
+
+  purchase-resale-ticket-orchestrator:  #3
+    build: ./purchase-resale-ticket-orchestrator
+    container_name: purchase-resale-ticket-orchestrator
+    healthcheck:
+      test: [ "CMD-SHELL", "curl --fail purchase-resale-ticket-orchestrator:5000/api/v1/resale_orchestrator/healthcheck || exit 1" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 35s
+    depends_on:
+      resale-service:
+        condition: service_healthy
+
+  resale-service:  #2
+    build: ./resale-service
+    container_name: resale-service
+    env_file:
+      - ./resale-service/.env.local
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+        delay: 30s
+      replicas: 1
+    networks:
+      default:
+        aliases:
+          - resale-service
+    healthcheck:
+      test: [ "CMD-SHELL", "curl --fail resale-service:5000/api/v1/resale/healthcheck || exit 1" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 35s
+    depends_on:
+      resale-database:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+
+  resale-database:  #1
+    build: ./resale-service/database
+    container_name: resale-database
+    volumes:
+      - resale-db-data:/var/lib/mysql
+    restart: always
+    env_file:
+      - ./resale-service/.env.local
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost" ]
+      interval: 10s
+      timeout: 500s
+      retries: 50
+      start_period: 30s
+
+  notification-service:
+    build: ./notification-service
+    restart: always
+    environment:
+      dbURL: mysql+mysqlconnector://is213@host.docker.internal:8889/notification_db
+      PYTHONUNBUFFERED: 1
+
+  notification-database:
+    build: ./notification-service/database
+    container_name: notification-database
+    restart: always
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+
+volumes:
+  gateway-gradle-cache:
+    driver: local
+  auth-gradle-cache:
+    driver: local
+  auth-db-data:
+    driver: local
+  booking-gradle-cache:
+    driver: local
+  booking-data:
+    driver: local
+  events-data:
+    driver: local
+  resale-db-data:
+    driver: local

@@ -38,7 +38,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private final HttpCookieOAuth2AuthorizationRequestRepository httpCookieOAuth2AuthorizationRequestRepository;
 
     @Value("${app.oauth2.authorized-redirect-uris}")
-    private static List<String> authorizedRedirectUri;
+    private List<String> authorizedRedirectUri;
 
     @Autowired
     public OAuth2AuthenticationSuccessHandler(JwtUtils tokenProvider,
@@ -111,10 +111,10 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             throw new BadRequestException("Sorry! We've got an Unauthorized Redirect URI and can't proceed with the authentication");
         }
 
-        // String targetUrl = redirectUri.orElse(getDefaultTargetUrl());
-        String targetUrl = "/index";
+        String targetUrl = redirectUri.orElse(getDefaultTargetUrl());
+//        String targetUrl = "/index";
 
-        String token = null;
+        String token;
         try {
             token = tokenProvider.createToken(authentication);
 
@@ -137,6 +137,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     }
 
     private boolean isAuthorizedRedirectUri(String uri) {
+        logger.debug("Redirect URI: " + authorizedRedirectUri);
         logger.debug("[SuccessHandler] Entering isAuthorizedRedirectUri");
 
         URI clientRedirectUri = URI.create(uri);
