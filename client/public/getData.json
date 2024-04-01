@@ -1,0 +1,18 @@
+{
+    "data":[
+        {
+            "user_id": 3,
+            "booking_id": 1,
+            "transaction_type": "B2C",
+            "event_name": "Jiafei TWINKling Tour",
+            "payment_amount": 180.00
+        },
+        {
+            "user_id": 3,
+            "booking_id": 1,
+            "transaction_type": "B2C",
+            "event_name": "CupakKe Maufwaidopen Tour",
+            "payment_amount": 88.00
+        }
+    ]
+}

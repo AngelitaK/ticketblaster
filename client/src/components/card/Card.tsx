@@ -5,17 +5,20 @@ import {
   Image,
   Text,
   Stack,
-} from '@chakra-ui/react'
+  Button,
+} from '@chakra-ui/react';
+import { Link as ReactRouterLink } from 'react-router-dom';
 
 interface CardProps {
-    id: string;
-    title: string;
-    description: string;
-    location: string;
-    datetime: string;
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  datetime: string;
+  children?: React.ReactNode;
 }
 
-const Card = ({ id, title, description, location, datetime }: CardProps) => {
+const Card = ({ id, title, description, location, datetime, children }: CardProps) => {
   return (
     <Center py={6} id={id} height="100%">
       <Box
@@ -50,6 +53,9 @@ const Card = ({ id, title, description, location, datetime }: CardProps) => {
           <Text>{datetime}</Text>
           <Text>{location}</Text>
         </Stack>
+        <Button as={ReactRouterLink} to={`/events/${id}`} colorScheme="blue" mt={4}>
+          View More Details
+        </Button>
       </Box>
     </Center>
   )

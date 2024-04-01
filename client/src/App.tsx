@@ -5,6 +5,9 @@ import { Box, Flex } from "@chakra-ui/react";
 import useAuthStore from "~shared/store/AuthStore";
 
 import { useAuth } from "~auth";
+import CreateEvent from "~pages/event/CreateEvent";
+import EventDetails from "~pages/event/EventDetails";
+import ResaleDetails from "~pages/resale/ResaleDetails";
 
 const Loader = lazy(() => import("~components/loader/Loader"));
 const NotFound = lazy(() => import("~pages/notfound/NotFound"));
@@ -18,10 +21,12 @@ const PrivateRoute = lazy(() => import("~shared/routes/PrivateRoute"));
 const LandingPage = lazy(() => import("~pages/landing/Landing"));
 const LoginPage = lazy(() => import("~pages/auth/Login"));
 const CallbackPage = lazy(() => import("~pages/auth/Callback.tsx"))
+const PaymentPage = lazy(() => import("~pages/payment/Payment"));
 
 // Private Page
 const HomePage = lazy(() => import("~pages/home/Home"));
 const EventPage = lazy(() => import("~pages/event/Event"));
+const ResalePage = lazy(() => import("~pages/resale/Resale"));
 
 const App = () => {
   const { isAuthenticated } = useAuth();
@@ -59,13 +64,15 @@ const App = () => {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/auth/callback" element={<CallbackPage /> } />
-                {/*<Route path="/home" element={<HomePage />} />*/}
-                {/*<Route path="/events" element={<EventPage />} />*/}
+                <Route path="/events/:eventId" element={<EventDetails />} />
+                <Route path="/resale/:eventId" element={<ResaleDetails />} />
+                <Route path="/resale" element={<ResalePage />} />
+                <Route path="/createEvent" element={<CreateEvent />} />
+                <Route path="/payment" element={<PaymentPage />} />
               </Route>
               <Route
                 element={<PrivateRoute isAuthenticated={isAuthenticated} />}
               >
-                {/* TODO: Remove the following from public routes and uncomment. */}
                 <Route path="/home" element={<HomePage />} />
                 <Route path="/events" element={<EventPage />} />
               </Route>

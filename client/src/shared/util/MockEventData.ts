@@ -13,6 +13,7 @@ export const generateEventData = (size: number) => {
             event_details: faker.lorem.sentences(3),
             event_datetime: faker.date.recent().toISOString(),
             event_location: faker.location.streetAddress(),
+            event_ticket_price: faker.number.int({ min: 10, max: 1000})
         });
     }
 
