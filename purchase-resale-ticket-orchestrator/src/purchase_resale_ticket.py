@@ -7,6 +7,7 @@ import requests
 from flask import Flask, request, jsonify, Response
 from flask_cors import CORS
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from mysql.connector.locales.eng import client_error
 
 app = Flask(__name__)
 CORS(app)
@@ -37,9 +38,25 @@ class PaymentStatus(enum.Enum):
 def create_listing():
     app.logger.info("Purchase listing endpoint reached.")
     data = request.get_json()
+    app.logger.info("DATA")
+    app.logger.info(data)
+
     try:
+        app.logger.info("HERE")
         listing_id = data["listing_id"]
-        user_id = data["user_id"]
+        buyer_id = data["buyer_id"]
+
+
+         # Hardcoded values for testing
+        # listing_id = 21977795;
+        # event_id = 780233535;
+        # listing_amount = 0.50;
+        # ticket_numbers = "1283567134";
+        # resale_status = "LISTED";
+        # payment_status = "PENDING";
+        # seller_id = 214748925;
+
+        app.logger.info("listing " + listing_id + " user " + buyer_id )
         app.logger.debug("Extracted request params")
     except:
         app.logger.debug("Failed before step 1")
@@ -47,7 +64,7 @@ def create_listing():
             jsonify(
                 {
                     "code": 422,
-                    "message": "`listing_id` field or `user_id` field is not set.",
+                    "message": "`listing_id` field or `buyer_id` field is not set.",
                 }
             ),
             422,
@@ -93,7 +110,8 @@ def create_listing():
 
     # simulate get stripe account
     # response = requests.get(f"http://payment-service:5050/api/v1/payment/get_stripe_account/buy/{user_id}")
-    response.status_code = 200  # TODO: Remove line to get actual data
+    response = requests.get(f"http://localhost:5050/api/getStripeAccounts{user_id}")
+    # response.status_code = 200  # TODO: Remove line to get actual data
 
     if response.status_code < 200 or response.status_code >= 300:
         return (
