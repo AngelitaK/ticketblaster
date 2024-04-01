@@ -65,14 +65,8 @@ def processResaleListing(resale):
 
     print("\nOrder published to RabbitMQ Exchange.\n")
 
-   
-
     print('\n\n-----Publishing the (resale notification) message with routing_key=resale.notification-----')
     message = json.dumps(resale_result)
-    # message = json.dumps({
-    # "action": "confirm_listing",
-    # "listing_id": resale_result['listing_id']
-    # })
     channel.basic_publish(exchange=exchangename, routing_key="resale.notification", 
         body=message, properties=pika.BasicProperties(delivery_mode = 2))
   

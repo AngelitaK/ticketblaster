@@ -52,9 +52,6 @@ services:
     container_name: notification-service
     ports:
       - "5001:5001"
-    # env_file:
-    #   - ../notification-service/.env.local
-
 
 volumes:
   resale-data:

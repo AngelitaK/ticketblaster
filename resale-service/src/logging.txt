@@ -1,0 +1,322 @@
+2024-03-24 13:52:15,850 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:52:15,917 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:52:15,929 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:52:15,929 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:52:15,929 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:52:15,930 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:52:15,930 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:52:15,930 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:52:15,931 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:53:35,859 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:53:35,934 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:53:35,941 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:53:35,941 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:53:35,941 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:53:35,941 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:53:35,941 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:53:35,942 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:53:35,942 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:54:42,912 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:54:42,978 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:54:42,991 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:54:42,991 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:54:42,991 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:54:42,991 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:54:42,991 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:54:42,992 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:54:42,993 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:57:33,609 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:57:33,677 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:57:33,684 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:57:33,684 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:57:33,684 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:57:33,684 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:57:33,684 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:57:33,685 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:57:33,685 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:57:33,894 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.119.24.239:5000
+2024-03-24 13:57:33,894 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 13:57:33,902 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 13:57:34,316 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:57:34,382 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:57:34,388 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:57:34,388 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:57:34,388 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:57:34,388 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:57:34,388 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:57:34,389 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:57:34,390 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:57:34,406 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 13:57:34,731 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 13:59:49,101 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:59:49,166 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:59:49,176 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:59:49,176 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:59:49,176 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:59:49,177 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:59:49,177 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:59:49,177 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:59:49,178 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:59:49,394 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.119.24.239:5000
+2024-03-24 13:59:49,394 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 13:59:49,404 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 13:59:49,780 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 13:59:49,845 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 13:59:49,856 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 13:59:49,856 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 13:59:49,856 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 13:59:49,856 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 13:59:49,856 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 13:59:49,857 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 13:59:49,857 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 13:59:49,870 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 13:59:49,889 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:01:04,272 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:01:04] "[31m[1mGET /list_tickets HTTP/1.1[0m" 405 -
+2024-03-24 14:01:23,882 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:01:23] "[31m[1mGET /list_tickets HTTP/1.1[0m" 405 -
+2024-03-24 14:02:27,498 - fsevents - DEBUG - NativeEvent(path="/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py", inode=35301480, flags=11400, id=1004743346): is_file, is_inode_meta_mod, is_modified
+2024-03-24 14:02:27,499 - fsevents - DEBUG - queue_event FileModifiedEvent(src_path='/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', dest_path='', event_type='modified', is_directory=False, is_synthetic=False)
+2024-03-24 14:02:27,507 - werkzeug - INFO -  * Detected change in '/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', reloading
+2024-03-24 14:02:27,976 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:02:28,424 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:02:28,491 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:02:28,502 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:02:28,502 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:02:28,502 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:02:28,503 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:02:28,503 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:02:28,504 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:02:28,505 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:02:28,523 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:02:28,542 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:02:42,155 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:02:42] "[31m[1mGET /list_tickets HTTP/1.1[0m" 405 -
+2024-03-24 14:45:00,090 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:45:00,168 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:45:00,202 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:45:00,202 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:45:00,202 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:45:00,202 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:45:00,202 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:45:00,202 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:45:00,203 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:13,352 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:46:13,421 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:46:13,427 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:46:13,427 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:46:13,427 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:46:13,428 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:46:13,428 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:46:13,429 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:46:13,430 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:13,614 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.119.24.239:5000
+2024-03-24 14:46:13,614 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 14:46:13,623 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:46:14,024 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:46:14,092 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:46:14,097 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:46:14,097 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:46:14,097 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:46:14,097 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:46:14,097 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:46:14,098 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:46:14,098 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:14,114 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:46:14,141 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:46:32,554 - fsevents - DEBUG - NativeEvent(path="/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py", inode=35301480, flags=11400, id=1004991013): is_file, is_inode_meta_mod, is_modified
+2024-03-24 14:46:32,554 - fsevents - DEBUG - queue_event FileModifiedEvent(src_path='/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', dest_path='', event_type='modified', is_directory=False, is_synthetic=False)
+2024-03-24 14:46:32,556 - werkzeug - INFO -  * Detected change in '/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', reloading
+2024-03-24 14:46:33,327 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:46:33,710 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:46:33,775 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:46:33,787 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:46:33,787 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:46:33,787 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:46:33,787 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:46:33,787 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:46:33,788 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:46:33,788 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:33,804 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:46:33,821 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:46:38,141 - fsevents - DEBUG - NativeEvent(path="/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py", inode=35301480, flags=11400, id=1004991216): is_file, is_inode_meta_mod, is_modified
+2024-03-24 14:46:38,142 - fsevents - DEBUG - queue_event FileModifiedEvent(src_path='/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', dest_path='', event_type='modified', is_directory=False, is_synthetic=False)
+2024-03-24 14:46:38,144 - werkzeug - INFO -  * Detected change in '/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', reloading
+2024-03-24 14:46:38,936 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:46:39,315 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:46:39,379 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:46:39,390 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:46:39,390 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:46:39,390 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:46:39,390 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:46:39,390 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:46:39,390 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:46:39,391 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:39,406 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:46:39,425 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:46:47,883 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:46:47,947 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:46:47,958 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:46:47,958 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:46:47,958 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:46:47,958 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:46:47,958 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:46:47,958 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:46:47,959 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:47,977 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5004
+ * Running on http://10.119.24.239:5004
+2024-03-24 14:46:47,977 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 14:46:47,981 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:46:48,343 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:46:48,408 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:46:48,419 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:46:48,419 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:46:48,419 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:46:48,419 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:46:48,419 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:46:48,420 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:46:48,420 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:46:48,434 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:46:48,450 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:47:08,608 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:47:08] "[31m[1mGET /list_tickets HTTP/1.1[0m" 405 -
+2024-03-24 14:48:00,667 - fsevents - DEBUG - NativeEvent(path="/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/logging.txt", inode=36340542, flags=11400, id=1004994532): is_file, is_inode_meta_mod, is_modified
+2024-03-24 14:48:00,667 - fsevents - DEBUG - queue_event FileModifiedEvent(src_path='/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/logging.txt', dest_path='', event_type='modified', is_directory=False, is_synthetic=False)
+2024-03-24 14:48:25,906 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:48:25,973 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:48:25,984 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:48:25,984 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:48:25,984 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:48:25,984 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:48:25,984 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:48:25,984 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:48:25,985 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:48:26,173 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5004
+ * Running on http://10.119.24.239:5004
+2024-03-24 14:48:26,173 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 14:48:26,183 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:48:26,578 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:48:26,644 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:48:26,655 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:48:26,655 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:48:26,655 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:48:26,655 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:48:26,655 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:48:26,656 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:48:26,656 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:48:26,669 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:48:26,691 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:51:02,448 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:51:02,514 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:51:02,525 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:51:02,526 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:51:02,526 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:51:02,526 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:51:02,526 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:51:02,527 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:51:02,528 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:51:02,705 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5004
+ * Running on http://10.119.24.239:5004
+2024-03-24 14:51:02,705 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 14:51:02,713 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:51:03,100 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:51:03,165 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:51:03,176 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:51:03,177 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:51:03,177 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:51:03,177 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:51:03,177 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:51:03,177 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:51:03,178 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:51:03,192 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:51:03,215 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:55:45,390 - fsevents - DEBUG - NativeEvent(path="/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py", inode=35301480, flags=11400, id=1005045256): is_file, is_inode_meta_mod, is_modified
+2024-03-24 14:55:45,391 - fsevents - DEBUG - queue_event FileModifiedEvent(src_path='/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', dest_path='', event_type='modified', is_directory=False, is_synthetic=False)
+2024-03-24 14:55:45,393 - werkzeug - INFO -  * Detected change in '/Applications/MAMP/htdocs/IS213/ESD-Project/resale-service/src/resale.py', reloading
+2024-03-24 14:55:45,946 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:55:46,483 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:55:46,550 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:55:46,558 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:55:46,558 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:55:46,558 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:55:46,558 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:55:46,558 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:55:46,559 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:55:46,560 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:55:46,577 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:55:46,594 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:56:09,246 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:56:09,311 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:56:09,321 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:56:09,321 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:56:09,321 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:56:09,321 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:56:09,321 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:56:09,322 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:56:09,323 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:56:09,488 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5004
+ * Running on http://10.119.24.239:5004
+2024-03-24 14:56:09,488 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-24 14:56:09,494 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-24 14:56:09,867 - mysql.connector - DEBUG - Building SSL context
+2024-03-24 14:56:09,933 - mysql.connector - DEBUG - Switching to SSL
+2024-03-24 14:56:09,944 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-24 14:56:09,944 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-24 14:56:09,944 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-24 14:56:09,944 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-24 14:56:09,944 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-24 14:56:09,944 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-24 14:56:09,945 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-24 14:56:09,959 - werkzeug - WARNING -  * Debugger is active!
+2024-03-24 14:56:09,977 - werkzeug - INFO -  * Debugger PIN: 774-312-969
+2024-03-24 14:56:31,434 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:56:31] "[31m[1mPOST /list_tickets HTTP/1.1[0m" 415 -
+2024-03-24 14:57:32,844 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:57:32] "[31m[1mPOST /list_tickets HTTP/1.1[0m" 415 -
+2024-03-24 14:58:00,278 - werkzeug - INFO - 127.0.0.1 - - [24/Mar/2024 14:58:00] "[31m[1mPOST /list_tickets HTTP/1.1[0m" 415 -
+2024-03-25 15:08:21,548 - mysql.connector - DEBUG - Building SSL context
+2024-03-25 15:08:21,616 - mysql.connector - DEBUG - Switching to SSL
+2024-03-25 15:08:21,627 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-25 15:08:21,627 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-25 15:08:21,627 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-25 15:08:21,628 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-25 15:08:21,628 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-25 15:08:21,629 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-25 15:08:21,629 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-25 15:08:36,055 - mysql.connector - DEBUG - Building SSL context
+2024-03-25 15:08:36,120 - mysql.connector - DEBUG - Switching to SSL
+2024-03-25 15:08:36,127 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-25 15:08:36,127 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-25 15:08:36,127 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-25 15:08:36,127 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-25 15:08:36,127 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-25 15:08:36,127 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-25 15:08:36,128 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-25 15:08:36,212 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5004
+ * Running on http://192.168.1.12:5004
+2024-03-25 15:08:36,212 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2024-03-25 15:08:36,220 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2024-03-25 15:08:36,606 - mysql.connector - DEBUG - Building SSL context
+2024-03-25 15:08:36,671 - mysql.connector - DEBUG - Switching to SSL
+2024-03-25 15:08:36,681 - mysql.connector - DEBUG - SSL has been enabled
+2024-03-25 15:08:36,681 - mysql.connector - DEBUG - Starting authorization phase
+2024-03-25 15:08:36,681 - mysql.connector - DEBUG - The provided initial strategy is mysql_native_password
+2024-03-25 15:08:36,681 - mysql.connector - INFO - package: mysql.connector.plugins
+2024-03-25 15:08:36,681 - mysql.connector - INFO - plugin_name: mysql_native_password
+2024-03-25 15:08:36,682 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2024-03-25 15:08:36,682 - mysql.connector - DEBUG - mysql_native_password completed succesfully
+2024-03-25 15:08:36,694 - werkzeug - WARNING -  * Debugger is active!
+2024-03-25 15:08:36,714 - werkzeug - INFO -  * Debugger PIN: 785-781-191
