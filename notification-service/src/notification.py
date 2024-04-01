@@ -31,7 +31,7 @@ def callback(channel, method, properties, body):
             email = data_section.get('email')
             if listing_id:
                 logging.info(f"Safely extracted listing_id: {listing_id}")
-                confirm_listing(email,listing_id)
+                confirm_listing(message_data,email,listing_id)
             else:
                 logging.error("The 'data' section does not contain 'listing_id'.")
         else:
@@ -57,7 +57,7 @@ def start_consumer():
 
 
  
-def confirm_listing(email, listing_id):
+def confirm_listing(message_data, email, listing_id):
     with app.app_context():
         
         print('confirming')
@@ -82,6 +82,7 @@ def confirm_listing(email, listing_id):
 
         return {
             "code": 201,
+            "data": message_data,
             "message": "Listing confirmed. Email notification sent.",
         }
 
@@ -110,6 +111,7 @@ def create_event_notification(email, events_id):
 
         return {
             "code": 201,
+            
             "message": "Event creation confirmed. Email notification sent.",
         }
 
